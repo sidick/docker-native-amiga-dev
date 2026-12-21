@@ -4,7 +4,7 @@ name = "DICE"
 version = "3.16"
 kind = "bundled"
 licence = "DICE-LICENSE (1997): free distribution with notices intact; the compiler may not be sold; programs built with it may"
-licence_files = ["DICE-LICENSE.TXT"]
+licence_files = ["dice-license.txt"]
 basis = "its OS includes are not freely distributable and are not used; the NDK is supplied separately"
 
 [[source]]
