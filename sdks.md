@@ -177,6 +177,33 @@ others should be usable from more than one compiler.
 - Tier 2-4 SDKs would be installed into the same tree by a fetch step that takes the archive whole from
   its official source (the user's own download), so the same `-I SDK:...` path works for them.
 
+## The shared tree (built 21 Dec 2026)
+
+`/opt/amiga/sdk` (part `sdk`, built by `build.py sdk-build` from `tools/sdk`) holds the 19 tier 1 and
+tier 2 SDKs, installed with AmigaPorts' own SDK installer into one tree for every compiler:
+538 files, no conflicts between SDKs, 16.5 MB as a release asset, plus the 17 original archives
+whole (15 MB), the file list of each SDK and the licence texts found in each archive. The 16.2
+package is left as it is, with its own copies of all 30 SDKs, for simplicity (so the tier 3 and
+4 SDKs are still in the image through it, as they are in AmigaPorts' release).
+
+Found while building it:
+- The installer expects a real sysroot's directory skeleton (`include/lvo`, ...), the patch files
+  named by `patch :` lines (Picasso96, Guigfx, MUI) and the `symlink` steps (MUI's
+  `proto/muimaster.h`). Dropping any of them gave an SDK that installed but did not compile.
+- Each SDK's own `libstubs.a` would shadow the compiler's `libstubs.a` on `-L`, which broke every link
+  with `undefined reference to DOSBase`. The merged stub library is named `libsdkstubs.a` instead.
+
+Which compilers use it (tested with a ReqTools program; GCC 6.5 also with all proto headers and a MUI program):
+
+| Compiler | Result |
+|---|---|
+| GCC 16.2 | its own package copies (unchanged) |
+| GCC 6.5 | works; flags `-idirafter SDK:include -LSDK:lib` in its wrapper |
+| SAS/C | works with its own NDK headers; `INCLUDEDIR=SDK:include` in its wrapper |
+| vbcc | works with NDK 3.2 from the GCC 16.2 package (`NDK:`) and `-ISDK:include`, both in its wrapper |
+| DICE | does not: NDK 3.2's `__stdargs` |
+| GCC 2.95 | does not: NDK 3.2's `dosextens.h` |
+
 ## Open questions
 
 1. **Licences.** Surveyed above: 15 SDKs are fine with conditions, 4 need the whole archive, 8 state

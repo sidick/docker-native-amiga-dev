@@ -104,6 +104,16 @@ Docker VM; the package is 48.1 MB.
   archive, which only the first build downloaded (libSDL12's, not used by the
   package). So "same source, same compiler binaries", not "same bytes".
 
+## Shared SDK tree (21 Dec)
+
+`tools/sdk` builds one tree of 19 SDKs (tiers 1 and 2 of `sdks.md`) with AmigaPorts' vendored
+installer in an amd64 container (`build.py sdk-build`), with each SDK's original archive and
+licence texts; the `sdk` part unpacks it to `/opt/amiga/sdk`, and GCC 6.5, SAS/C and vbcc use it
+(tests: 51 on the public image, 58 on the private one). The 16.2 package keeps its own SDK copies.
+**Not published yet**: the part pins `sdk.tar.xz` by SHA-256 at the release `sdk-20261221` of this
+repository, which does not exist until it is published (building locally works because
+`sdk-build` seeds the download cache).
+
 ## Not done yet
 
 - **vasm (decided 21 Dec): optional.** The vasm in the GCC 16.2 package is Frank

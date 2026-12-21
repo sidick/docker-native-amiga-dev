@@ -74,10 +74,15 @@ image built with any of them is labelled `amiga.native.redistributable=no`.
 | M2AMIGA symbol files | inside the M2AMIGA package | `m2c`, `m2l` |
 | Amiga E modules | optional `ec-modules` part | `ec` |
 
-The GCC 16.2 package also carries the developer files of 30 third-party SDKs (MUI and
-its custom classes, AmiSSL, AHI, CyberGraphX, Picasso96, Warp3D, ReqTools, xadmaster and
-others), found by `gcc` automatically; see [`sdks.md`](sdks.md) for the list and what is
-still unchecked (their licences). A command to add further SDKs (`amiga-sdk add`) is planned.
+**Shared SDK tree** (`/opt/amiga/sdk`): 19 third-party SDKs (MUI and its custom classes, AmiSSL, AHI,
+Picasso96, Warp3D, ReqTools, codesets, render, guigfx, SDI and others) installed once and used by
+several compilers, with each SDK's original archive kept whole in `archives/` and its licence
+texts in `licences/`. GCC 6.5 and SAS/C use it by default, and vbcc too (with NDK 3.2 from the
+GCC 16.2 package). DICE and GCC 2.95 cannot, because NDK 3.2's headers do not parse with them.
+
+The GCC 16.2 package also carries its own copies of 30 SDKs, found by `gcc` automatically.
+See [`sdks.md`](sdks.md) for the list, the licence survey and which SDKs are in the shared tree.
+A command to add further SDKs (`amiga-sdk add`) is planned.
 
 ## Examples
 

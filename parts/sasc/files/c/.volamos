@@ -5,4 +5,6 @@ VOLUME=INCLUDE:../include
 VOLUME=CXXINCLUDE:../cxxinclude
 # sc finds slink and its other tools through C:
 ASSIGN=C:SC:c
+# The shared SDK tree (part `sdk`): third-party SDK headers beside SAS/C's own NDK.
+VOLUME=SDK:../../sdk/m68k-amigaos
 CPU=68020

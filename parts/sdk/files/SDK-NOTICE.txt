@@ -1,0 +1,29 @@
+Shared SDK tree
+===============
+
+/opt/amiga/sdk holds the developer files of 19 third-party Amiga SDKs, installed with the
+installer from AmigaPorts' m68k-amigaos-gcc (GPL-2.0) into one sysroot-like tree for every
+compiler in the image to use:
+
+  m68k-amigaos/{include,lib,doc,guide}   the merged tree (use SDK:include and SDK:lib)
+  FILES/<sdk>.txt                        the files each SDK installed
+  archives/                              the ORIGINAL archives, whole and unmodified
+  licences/<sdk>/                        the licence and readme texts found in each archive
+  MANIFEST.txt                           each SDK's version, source URL and SHA-256
+
+Each SDK keeps its own terms; they are in the archive and in licences/<sdk>/. In short:
+
+  public domain        sdi
+  Apache-2.0           amissl (LICENSE-Apache-2.0.txt added: the SDK ships no licence file)
+  LGPL                 codesets, mcc_betterstring, mcc_nlist, mcc_texteditor, mcc_thebar, pccard
+  CC-BY 4.0            p96, p96card (attribution: Picasso96, Jens Schoenfeld / icomp.de)
+  BSD with advertising render, guigfx. This product includes software developed by
+                       TEK neoscientists.
+  (L)GPL               ahi (COPYING, COPYING.LIB in the archive)
+  APL 1.1              filesysbox
+  free, not for profit warp3d (README Developer is in its licences/ directory and archive)
+  complete archive only mui, mmu, openpci, reqtools: the original, unmodified archive is in
+                       archives/ and is the thing that may be redistributed; their terms are in it.
+
+This notice is a summary written for this image, not legal advice. Where it and an SDK's own
+text differ, the SDK's own text rules.

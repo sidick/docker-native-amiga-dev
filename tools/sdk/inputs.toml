@@ -1,0 +1,33 @@
+# Pinned inputs of the shared SDK tree (build.py sdk-build).
+
+# AmigaPorts' Linux cross toolchain: the cross compiler, sfdc, fd2sfd and lha that
+# the vendored SDK installer (tools/sdk/amigaports) runs.
+[toolchain]
+url = "https://github.com/AmigaPorts/m68k-amigaos-gcc/releases/download/v16.2-rc28/m68k-amigaos-gcc-16.2-rc28-x86_64-linux.tar.xz"
+size = 68950260
+sha256 = "2aebb27d4f31ce25b6cbbc2dd82a1184b69898cfa18ea1bce807bd7e352003ea"
+
+# Where the container runs. The toolchain is an x86-64 build, so this is amd64 even on arm64.
+[container]
+image = "ubuntu:24.04"
+platform = "linux/amd64"
+
+# SDKs that come from git, not an archive: exported at exactly this commit (the installer
+# would otherwise take the branch head). "dir" is the directory name the installer expects.
+[[git]]
+dir = "SDI"
+url = "https://github.com/AmigaPorts/SDI"
+commit = "4a7f5f694a211210811810d6ac452080b80527d7"
+
+[[git]]
+dir = "filesysbox"
+url = "https://github.com/salass00/filesysbox"
+commit = "998671aa608fbb9e8dfd92b24d28ddbbf1cb62ba"   # tag V54.10
+
+# Licence texts an SDK archive lacks, added to its licences/ directory.
+[[licence]]
+sdk = "amissl"
+name = "LICENSE-Apache-2.0.txt"
+url = "https://raw.githubusercontent.com/jens-maus/amissl/6.2/LICENSE"
+size = 10174
+sha256 = "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"

@@ -18,6 +18,8 @@ sha256 = "38fc8859aa018d3b38dc7ae3bcfad572d87667edb725510b01108933698f5a3a"
 path = "GCC6.5.0b-Native/C/.volamos"
 content = """VOLUME=GCC:../GCC
 VOLUME=C:.
+# The shared SDK tree (part `sdk`): /opt/amiga/sdk/m68k-amigaos
+VOLUME=SDK:../../../sdk/m68k-amigaos
 CPU=68020
 RAM=64M
 STACK=2M
@@ -27,11 +29,14 @@ STACK=2M
 name = "gcc-6.5"
 program = "GCC6.5.0b-Native/C/gcc"
 aliases = ["gcc"]
+# After GCC's own headers, so its NDK wins and the shared SDKs fill in the rest.
+args = ["-idirafter", "SDK:include", "-LSDK:lib"]
 
 [[wrapper]]
 name = "g++-6.5"
 program = "GCC6.5.0b-Native/C/g++"
 aliases = ["g++"]
+args = ["-idirafter", "SDK:include", "-LSDK:lib"]
 
 [verify]
 exists = ["GCC6.5.0b-Native/C/gcc", "GCC6.5.0b-Native/GCC/libexec/gcc/m68k-amigaos/6.5.0b/cc1"]

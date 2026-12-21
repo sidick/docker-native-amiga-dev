@@ -38,6 +38,10 @@ ASSIGN=VLIBOS3:VBCC:targets/m68k-amigaos/lib
 ASSIGN=C:VBCC:bin
 PATH=VBCC:bin
 PATH=SHAREDC:
+# vbcc ships no NDK. NDK 3.2 (with vbcc-style inlines) comes with the GCC 16.2 package, and the
+# shared SDK tree (part `sdk`) adds the third-party SDKs.
+VOLUME=NDK:../../../gcc-16.2/m68k-amigaos-gcc-16.2/m68k-amigaos/ndk-include
+VOLUME=SDK:../../../sdk/m68k-amigaos
 CPU=68020
 RAM=128M
 STACK=1M
@@ -46,7 +50,7 @@ STACK=1M
 [[wrapper]]
 name = "vc"
 program = "vbcc_bin_amigaos68k/bin/vc"
-args = ["+aos68k"]
+args = ["+aos68k", "-INDK:", "-ISDK:include"]
 
 # vbcc's archive carries Volker Barthelmann's vasm and vlink, from before the
 # 2026 split; exposed under their own names for anyone who wants an assembler

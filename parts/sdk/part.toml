@@ -1,0 +1,20 @@
+[part]
+id = "sdk"
+name = "Shared SDKs"
+version = "2026-12-21"
+kind = "bundled"
+data = true
+licence = "19 SDKs, each under its own terms: public domain, Apache-2.0, LGPL, CC-BY, BSD, APL, (L)GPL, freely distributable; see SDK-NOTICE.txt, licences/ and archives/"
+licence_files = ["SDK-NOTICE.txt", "MANIFEST.txt"]
+basis = "built by build.py sdk-build from the original archives (SHA-256 checked) with AmigaPorts' SDK installer, tools/sdk; the whole original archive of each SDK is kept in archives/. The 11 SDKs without a redistribution grant are left out (see sdks.md)"
+
+# Published as a release asset of this repository (sdk-YYYYMMDD) and pinned by SHA-256.
+# `build.py sdk-build` prints the size and hash and seeds the local cache with the tarball.
+[[source]]
+url = "https://github.com/sidick/docker-native-amiga-dev/releases/download/sdk-20261221/sdk.tar.xz"
+size = 16503436
+sha256 = "cfba0f7538949a5a95f7808b76ffece82fd4f00136431fd6a7a64b474114f1ac"
+
+[verify]
+exists = ["m68k-amigaos/include/proto/reqtools.h", "m68k-amigaos/lib/libmui.a",
+          "archives/ReqToolsDev.lha", "MANIFEST.txt"]

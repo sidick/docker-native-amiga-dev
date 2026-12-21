@@ -14,6 +14,7 @@ files = ["c/sc", "c/slink", "include/stdio.h", "lib/sc.lib"]
 [[wrapper]]
 name = "sc"
 program = "c/sc"
+args = ["INCLUDEDIR=SDK:include"]
 
 [[wrapper]]
 name = "slink"

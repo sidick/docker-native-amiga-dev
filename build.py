@@ -21,12 +21,15 @@ docker for `image`. Stdlib only.
 """
 import argparse
 import datetime
+import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tomllib
 import urllib.request
 import zipfile
@@ -169,10 +172,10 @@ def fetch(source, pid):
             continue
         size = os.path.getsize(tmp)
         digest = sha256_of(tmp)
-        if size != source["size"] or digest != expect:
+        if (source.get("size") and size != source["size"]) or digest != expect:
             os.remove(tmp)
             last = (f"{url}: upstream changed or truncated ({size} bytes, sha256 {digest}; "
-                    f"expected {source['size']} bytes, {expect}). Not installed.")
+                    f"expected {source.get('size', '?')} bytes, {expect}). Not installed.")
             continue
         os.replace(tmp, cached)
         return cached
@@ -190,6 +193,9 @@ def extract(archive, fmt, dest):
     elif fmt == "zip":
         with zipfile.ZipFile(archive) as z:
             z.extractall(dest)
+    elif fmt == "tar":
+        with tarfile.open(archive) as t:
+            t.extractall(dest, filter="data")
     else:
         raise BuildError(f"unknown archive format {fmt!r}")
 
@@ -234,7 +240,8 @@ def stage_part(pid, p, provide, stage):
         shutil.copytree(src, pdir, dirs_exist_ok=True, symlinks=True)
     for s in p["source"]:
         archive = fetch(s, pid)
-        fmt = s.get("format") or ("zip" if archive.endswith(".zip") else "lha")
+        fmt = s.get("format") or ("zip" if archive.endswith(".zip") else
+                                  "tar" if archive.endswith((".tar.xz", ".tar.gz", ".tgz", ".tar")) else "lha")
         extract(archive, fmt, safe_join(pdir, s.get("into", ".")))
     for r in p["remove"]:
         target = safe_join(pdir, r["path"])
@@ -429,6 +436,113 @@ def install_runtime(stage):
     os.symlink("../shared/native-parts", os.path.join(bindir, "native-parts"))
 
 
+# ------------------------------------------------------------ SDK tree build ---
+
+SDK_DIR = os.path.join(ROOT, "tools", "sdk")
+
+
+def parse_sdk_descriptor(path):
+    meta = {}
+    with open(path, encoding="latin-1") as f:
+        for line in f:
+            m = re.match(r"^(Short|Version|Url|Sha256|FallbackUrl):\s*(.*)", line)
+            if m:
+                meta[m.group(1)] = m.group(2).strip()
+            elif not line.strip():
+                break
+    return meta
+
+
+def mirrors_for(url):
+    """aminet.net is often down; the FAU mirror carries the same files."""
+    m = re.match(r"https?://aminet\.net/(.*)", url)
+    return [f"https://ftp.fau.de/aminet/{m.group(1)}"] if m else []
+
+
+def do_sdk_build(args):
+    """Install the vendored SDK set into one merged tree (in an amd64 container) and pack it."""
+    with open(os.path.join(SDK_DIR, "inputs.toml"), "rb") as f:
+        inp = tomllib.load(f)
+    sdks = sorted(os.path.basename(p)[:-4]
+                  for p in glob.glob(os.path.join(SDK_DIR, "amigaports", "sdk", "*.sdk")))
+    work = os.path.join(BUILD_DIR, "sdk-work")
+    if os.path.isdir(work):
+        shutil.rmtree(work)
+    for d in ("dl", "projects", "licence", "out"):
+        os.makedirs(os.path.join(work, d))
+
+    tc = fetch({"url": inp["toolchain"]["url"], "size": inp["toolchain"]["size"],
+                "sha256": inp["toolchain"]["sha256"]}, "sdk-toolchain")
+    shutil.copy(tc, os.path.join(work, "tc.tar.xz"))
+
+    for sdk in sdks:
+        meta = parse_sdk_descriptor(os.path.join(SDK_DIR, "amigaports", "sdk", sdk + ".sdk"))
+        url = meta.get("Url", "")
+        if url.startswith("git"):
+            continue
+        if not meta.get("Sha256"):
+            raise BuildError(f"{sdk}: descriptor has no Sha256")
+        urls = [url] + mirrors_for(url) + ([meta["FallbackUrl"]] if meta.get("FallbackUrl") else [])
+        print(f"fetching {sdk}")
+        got = fetch({"url": urls[0], "mirrors": urls[1:], "sha256": meta["Sha256"]}, sdk)
+        shutil.copy(got, os.path.join(work, "dl", os.path.basename(url)))
+
+    for g in inp.get("git", []):
+        print(f"exporting {g['dir']} at {g['commit'][:10]}")
+        tmp = os.path.join(work, "git-" + g["dir"])
+        subprocess.run(["git", "clone", "-q", g["url"], tmp], check=True)
+        subprocess.run(["git", "-C", tmp, "checkout", "-q", g["commit"]], check=True)
+        dest = os.path.join(work, "projects", g["dir"])
+        os.makedirs(dest)
+        arc = subprocess.run(["git", "-C", tmp, "archive", g["commit"]], check=True,
+                             capture_output=True).stdout
+        subprocess.run(["tar", "-x", "-C", dest], input=arc, check=True)
+        shutil.rmtree(tmp)
+
+    for lic in inp.get("licence", []):
+        got = fetch({"url": lic["url"], "size": lic["size"], "sha256": lic["sha256"]},
+                    lic["sdk"] + " licence")
+        d = os.path.join(work, "licence", lic["sdk"])
+        os.makedirs(d, exist_ok=True)
+        shutil.copy(got, os.path.join(d, lic["name"]))
+
+    c = inp["container"]
+    print(f"installing {len(sdks)} SDKs in {c['image']} ({c['platform']})")
+    subprocess.run(["docker", "run", "--rm", "--platform", c["platform"],
+                    "-v", f"{work}:/w", "-v", f"{os.path.join(SDK_DIR, 'amigaports')}:/ap:ro",
+                    "-v", f"{os.path.join(work, 'out')}:/out",
+                    "-v", f"{os.path.join(SDK_DIR, 'container.sh')}:/container.sh:ro",
+                    c["image"], "bash", "/container.sh", *sdks], check=True)
+
+    tree = os.path.join(work, "out", "sdk")
+    conflicts = os.path.join(tree, "CONFLICTS.txt")
+    if os.path.getsize(conflicts):
+        print("file conflicts between SDKs (first one kept):")
+        print(open(conflicts).read())
+    out = os.path.join(BUILD_DIR, "sdk.tar.xz")
+    with tarfile.open(out, "w:xz") as t:
+        for base, dirs, files in os.walk(tree):
+            dirs.sort()
+            for name in sorted(files):
+                full = os.path.join(base, name)
+                ti = t.gettarinfo(full, arcname=os.path.relpath(full, tree))
+                ti.uid = ti.gid = 0
+                ti.uname = ti.gname = ""
+                ti.mtime = 0
+                ti.mode = 0o755 if ti.mode & 0o100 else 0o644
+                if ti.isreg():
+                    with open(full, "rb") as fh:
+                        t.addfile(ti, fh)
+                else:                       # a symbolic link: no data
+                    t.addfile(ti)
+    digest = sha256_of(out)
+    print(f"{out}\n  size = {os.path.getsize(out)}\n  sha256 = \"{digest}\"")
+    seed = os.path.join(CACHE_DIR, digest)
+    os.makedirs(seed, exist_ok=True)
+    shutil.copy(out, os.path.join(seed, "sdk.tar.xz"))
+    print(f"cached as {seed}/sdk.tar.xz (a part whose source has this sha256 and the name sdk.tar.xz finds it)")
+
+
 # ------------------------------------------------------------------ main ---
 
 def do_stage(args):
@@ -544,6 +658,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
     sub.add_parser("check")
+    sub.add_parser("sdk-build", help="build the shared SDK tree (needs docker, amd64 container)")
     lb = sub.add_parser("labels", help="print the image labels for the staged tree")
     lb.add_argument("--require-redistributable", action="store_true",
                     help="fail unless every part is bundled")
@@ -593,6 +708,8 @@ def main():
                         break
                     except Exception as e:
                         print(f"{url}: {e}", file=sys.stderr)
+        elif args.cmd == "sdk-build":
+            do_sdk_build(args)
         elif args.cmd == "labels":
             do_labels(args)
         elif args.cmd == "stage":

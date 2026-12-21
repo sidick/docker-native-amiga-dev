@@ -24,6 +24,7 @@ runin() { # runin DIR ARGS...: the same, starting in DIR (relative to /work)
     docker run --rm --user "$(id -u):$(id -g)" -w "/work/$d" -v "$tmp:/work" -e HOME=/tmp "$@"
 }
 amiga() { run "$IMAGE" volamos "$@"; }
+has() { run "$IMAGE" sh -c "command -v $1" >/dev/null 2>&1; }  # is a command in the image?
 
 check() { # check NAME EXPECTED ACTUAL
     if [ "$2" = "$3" ]; then
@@ -143,6 +144,29 @@ check "NDK headers (<proto/exec.h>) compile" 0 $?
 amiga ndk >/dev/null 2>&1
 check "NDK program runs" 0 $?
 
+# --- the shared SDK tree, used here by GCC 6.5 (which has none of its own)
+if has gcc-6.5 && run "$IMAGE" test -d /opt/amiga/sdk/m68k-amigaos/include; then
+    cat > "$tmp/sdkall.sh" <<'SH'
+ok=0; bad=0; : > /work/sdk-failed.txt
+for h in /opt/amiga/sdk/m68k-amigaos/include/proto/*.h; do
+    n=$(basename "$h")
+    printf '#include <exec/types.h>\n#include <utility/tagitem.h>\n#include <proto/%s>\nint main(void){return 0;}\n' "$n" > t.c
+    if gcc-6.5 -noixemul -fsyntax-only t.c >/dev/null 2>&1; then ok=$((ok+1)); else bad=$((bad+1)); echo "$n" >> /work/sdk-failed.txt; fi
+done
+echo "$ok $bad"
+SH
+    res=$(run "$IMAGE" sh /work/sdkall.sh 2>/dev/null | tail -1)
+    set -- $res
+    [ "${1:-0}" -ge 20 ] && [ "${2:-1}" -eq 0 ]; check "GCC 6.5 compiles every SDK proto header in the shared tree (>= 20, none failing)" 0 $?
+    echo "     shared-tree proto headers: ${1:-?} compile, ${2:-?} fail ($(tr '\n' ' ' < "$tmp/sdk-failed.txt" 2>/dev/null))"
+    printf '#include <exec/types.h>\n#include <proto/exec.h>\n#include <libraries/reqtools.h>\n#include <proto/reqtools.h>\nstruct Library *ReqToolsBase;\nint main(void){ReqToolsBase=OpenLibrary("reqtools.library",38); if(ReqToolsBase) CloseLibrary(ReqToolsBase); return 0;}\n' > "$tmp/rq.c"
+    run -e AMIGA_GCC=6.5 "$IMAGE" gcc -noixemul -O1 rq.c -o rq >/dev/null 2>&1
+    check "GCC 6.5 builds a ReqTools program with the shared SDK tree" 0 $?
+    printf '#include <exec/types.h>\n#include <libraries/mui.h>\n#include <proto/muimaster.h>\nstruct Library *MUIMasterBase;\nint main(void){MUIMasterBase=OpenLibrary("muimaster.library",19); if(MUIMasterBase) CloseLibrary(MUIMasterBase); return 0;}\n' > "$tmp/mui.c"
+    run -e AMIGA_GCC=6.5 "$IMAGE" gcc -noixemul -O1 mui.c -o mui -lmui >/dev/null 2>&1
+    check "GCC 6.5 builds and links a MUI program with the shared SDK tree" 0 $?
+fi
+
 # --- GNU make drives the wrappers
 mkdir -p "$tmp/mk" && cp "$tmp/hello.c" "$tmp/mk/hello.c"
 printf 'all: hello_mk\nhello_mk: hello.c\n\tgcc -O1 hello.c -o hello_mk\n' > "$tmp/mk/Makefile"
@@ -226,6 +250,16 @@ if has vasmm68k_mot-vbcc; then
     check "vasmm68k_mot-vbcc (the original, via vbcc) assembles" 0 $?
     run "$IMAGE" vlink -bamigahunk -o t_linked t_vasm2.o >/dev/null 2>&1
     check "vlink (via vbcc) links an object" 0 $?
+fi
+# vbcc and SAS/C use the shared SDK tree too (vbcc with NDK 3.2 from the GCC 16.2 package)
+printf '#include <exec/types.h>\n#include <proto/exec.h>\n#include <libraries/reqtools.h>\n#include <proto/reqtools.h>\nstruct Library *ReqToolsBase;\nint main(void){ReqToolsBase=OpenLibrary("reqtools.library",38); if(ReqToolsBase) CloseLibrary(ReqToolsBase); return 0;}\n' > "$tmp/rq2.c"
+if has vc; then
+    run "$IMAGE" vc rq2.c -o rq_vbcc >/dev/null 2>&1
+    check "vbcc builds a ReqTools program from the shared SDK tree" 0 $?
+fi
+if has sc; then
+    run "$IMAGE" sc rq2.c LINK TO rq_sasc >/dev/null 2>&1
+    check "SAS/C builds a ReqTools program from the shared SDK tree" 0 $?
 fi
 if has sc; then
     run "$IMAGE" sc hello.c LINK TO hello_sc >/dev/null 2>&1
