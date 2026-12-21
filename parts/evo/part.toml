@@ -1,0 +1,28 @@
+[part]
+id = "evo"
+name = "E-VO"
+version = "3.10.0"
+kind = "bundled"
+licence = "Public domain with one condition: not to be sold for profit"
+licence_files = ["readme.txt"]
+basis = "stated in the Aminet readme; the repository has no LICENSE file"
+
+[[source]]
+url = "https://aminet.net/dev/e/evo.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/e/evo.lha"]
+size = 712368
+sha256 = "e46a929e2369c886316ffeb7b9a062d8cbe1041a62114cf194fbe21eaf056fdc"
+
+# EVO finds its modules through EMODULES:, and itself through EVO:.
+[[write]]
+path = "Bin/.volamos"
+content = """VOLUME=EVO:..
+ASSIGN=EMODULES:EVO:Modules
+"""
+
+[[wrapper]]
+name = "evo"
+program = "Bin/EVO"
+
+[verify]
+exists = ["Bin/EVO", "Modules/dos"]

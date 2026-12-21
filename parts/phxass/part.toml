@@ -1,0 +1,21 @@
+[part]
+id = "phxass"
+name = "PhxAss"
+version = "4.40"
+kind = "bundled"
+licence = "Freeware; commercial distribution needs the author's written permission"
+licence_files = ["PhxAss/PhxAss.guide", "PhxAss/PhxAss.readme"]
+basis = "terms are in PhxAss.guide, which must ship with the binary"
+
+[[source]]
+url = "https://aminet.net/dev/asm/PhxAss.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/asm/PhxAss.lha"]
+size = 154187
+sha256 = "3f234b7e75bdcb0b2cd765bcff62b12b3757d6ed8dd10f84885a59ca3e430fdc"
+
+[[wrapper]]
+name = "phxass"
+program = "PhxAss/PhxAss"
+
+[verify]
+exists = ["PhxAss/PhxAss", "PhxAss/PhxAss.guide"]

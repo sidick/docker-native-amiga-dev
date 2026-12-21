@@ -1,0 +1,37 @@
+[part]
+id = "gcc-6.5"
+name = "GCC 6.5.0b (bebbo, native)"
+version = "6.5.0b"
+select = "6.5"
+family = "gcc"
+kind = "fetched"
+licence = "GPL (gcc, binutils); libnix public domain; ixemul GPLv2"
+basis = "the only published native binary is a third-party Aminet upload with no source or written offer, so it is fetched, never shipped; source is franke.ms/git/bebbo/amiga-gcc (branch master, gcc branch amiga6)"
+
+[[source]]
+url = "https://aminet.net/dev/gcc/GCC6.5.0b-Native.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/gcc/GCC6.5.0b-Native.lha"]
+size = 47066233
+sha256 = "d4d6ccd5c9902bb85b4872ba55d79b5faa15df136739f26045b36c39778c113b"
+
+[[write]]
+path = "GCC6.5.0b-Native/C/.volamos"
+content = """VOLUME=GCC:../GCC
+VOLUME=C:.
+CPU=68020
+RAM=64M
+STACK=2M
+"""
+
+[[wrapper]]
+name = "gcc-6.5"
+program = "GCC6.5.0b-Native/C/gcc"
+aliases = ["gcc"]
+
+[[wrapper]]
+name = "g++-6.5"
+program = "GCC6.5.0b-Native/C/g++"
+aliases = ["g++"]
+
+[verify]
+exists = ["GCC6.5.0b-Native/C/gcc", "GCC6.5.0b-Native/GCC/libexec/gcc/m68k-amigaos/6.5.0b/cc1"]

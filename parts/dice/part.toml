@@ -1,0 +1,39 @@
+[part]
+id = "dice"
+name = "DICE"
+version = "3.16"
+kind = "bundled"
+licence = "DICE-LICENSE (1997): free distribution with notices intact; the compiler may not be sold; programs built with it may"
+licence_files = ["DICE-LICENSE.TXT"]
+basis = "its OS includes are not freely distributable and are not used; the NDK is supplied separately"
+
+[[source]]
+url = "https://aminet.net/dev/c/dice-3.16.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/c/dice-3.16.lha"]
+size = 3002345
+sha256 = "07a73f9282ccdd00a58edea25286a0daab8889234adb3d46c22b1fde4e7c78ac"
+
+# dcc looks for DCC:bin; the archive calls it abin.
+[[link]]
+path = "bin"
+target = "abin"
+
+[[write]]
+path = "abin/.volamos"
+content = """VOLUME=DCC:..
+ASSIGN=DINCLUDE:DCC:include
+ASSIGN=DLIB:DCC:dlib
+ASSIGN=DCCOPTS:DCC:config
+ASSIGN=DTMP:T:
+ASSIGN=C:DCC:bin
+"""
+
+# dcc links dlib:amigas.lib by default, which DICE builds at install time and
+# the archive does not ship; -3.1 selects the shipped 3.1 libraries.
+[[wrapper]]
+name = "dcc"
+program = "abin/dcc"
+args = ["-3.1"]
+
+[verify]
+exists = ["abin/dcc", "bin", "include/stdio.h", "dlib/amiga31s.lib"]

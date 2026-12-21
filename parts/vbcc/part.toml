@@ -1,0 +1,53 @@
+[part]
+id = "vbcc"
+name = "vbcc"
+version = "0.9h"
+kind = "fetched"
+licence = "Custom: the archive may be redistributed only unmodified; non-commercial use, commercial use allowed for 68k AmigaOS targets"
+basis = "fetched from Aminet at build time and never shipped in the shared image; written consent is needed for any other use"
+
+[[source]]
+url = "https://aminet.net/dev/c/vbcc_bin_amigaos68k.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/c/vbcc_bin_amigaos68k.lha"]
+size = 2512493
+sha256 = "0a75cf9da15d1613554e43b09c6db59e0a05d945e358f1b95d5b32d9c637b7be"
+
+[[source]]
+url = "https://aminet.net/dev/c/vbcc_target_m68k-amiga.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/c/vbcc_target_m68k-amiga.lha"]
+size = 705685
+sha256 = "ec734d7115359cdb5d1c70349284ecbd5712ef47e8bc28d4150117c6f8c73289"
+
+# The compiler archive and the target archive have to be merged into one tree.
+[[copy]]
+from = "vbcc_target_m68k-amigaos/targets"
+to = "vbcc_bin_amigaos68k/targets"
+
+[[copy]]
+from = "vbcc_target_m68k-amigaos/config"
+to = "vbcc_bin_amigaos68k/config"
+
+# vc calls the AmigaDOS `delete` command to remove temporary files; the shared
+# C: directory holds the clean-room Delete built in the Dockerfile.
+[[write]]
+path = "vbcc_bin_amigaos68k/bin/.volamos"
+content = """VOLUME=VBCC:..
+VOLUME=SHAREDC:../../../shared/C
+ASSIGN=VINCLUDEOS3:VBCC:targets/m68k-amigaos/include
+ASSIGN=VLIBOS3:VBCC:targets/m68k-amigaos/lib
+ASSIGN=C:VBCC:bin
+PATH=VBCC:bin
+PATH=SHAREDC:
+CPU=68020
+RAM=128M
+STACK=1M
+"""
+
+[[wrapper]]
+name = "vc"
+program = "vbcc_bin_amigaos68k/bin/vc"
+args = ["+aos68k"]
+
+[verify]
+exists = ["vbcc_bin_amigaos68k/bin/vc", "vbcc_bin_amigaos68k/config/aos68k",
+          "vbcc_bin_amigaos68k/targets/m68k-amigaos/include"]

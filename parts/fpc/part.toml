@@ -1,0 +1,49 @@
+[part]
+id = "fpc"
+name = "Free Pascal"
+version = "3.2.2"
+kind = "bundled"
+licence = "GPL (compiler); modified LGPL (run-time library: programs may be distributed without source)"
+licence_files = ["FPC-3.2.2/ReadMe.Amiga", "FPC-3.2.2/3rdParty/vasm/LICENSE", "FPC-3.2.2/3rdParty/vlink/LICENSE"]
+basis = "the Amiga archive also carries vasm and vlink under their own terms (unmodified redistribution only); source is the Free Pascal git repository"
+
+[[source]]
+url = "https://aminet.net/dev/lang/fpc-3.2.2-m68k-amiga.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/lang/fpc-3.2.2-m68k-amiga.lha"]
+size = 40080739
+sha256 = "3ebe3d1222d46dce06f02e65643f41ab3bf3000d8d6bd74b50d6fe095aa4af23"
+
+# The archive is an installer layout. Rebuild the tree the compiler expects:
+# bin/m68k-amiga holds ppc68k, fpc.cfg, vasm and vlink; units/m68k-amiga the RTL.
+[[copy]]
+from = "FPC-3.2.2/compiler/bin/m68k-amiga"
+to = "bin/m68k-amiga"
+
+[[copy]]
+from = "FPC-3.2.2/3rdParty/vasm/vasmm68k_std"
+to = "bin/m68k-amiga/vasmm68k_std"
+
+[[copy]]
+from = "FPC-3.2.2/3rdParty/vlink/vlink"
+to = "bin/m68k-amiga/vlink"
+
+[[link]]
+path = "units/m68k-amiga"
+target = "../FPC-3.2.2/common/units/m68k-amiga"
+
+[[write]]
+path = "bin/m68k-amiga/.volamos"
+content = """VOLUME=FPC:../..
+ASSIGN=C:FPC:bin/m68k-amiga
+CPU=68020
+RAM=256M
+STACK=2M
+"""
+
+[[wrapper]]
+name = "ppc68k"
+program = "bin/m68k-amiga/ppc68k"
+args = ["-Tamiga", "-Avasm"]
+
+[verify]
+exists = ["bin/m68k-amiga/ppc68k", "bin/m68k-amiga/vlink", "units/m68k-amiga/rtl/system.ppu"]

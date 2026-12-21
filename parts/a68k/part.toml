@@ -1,0 +1,21 @@
+[part]
+id = "a68k"
+name = "A68k"
+version = "2.71"
+kind = "fetched"
+licence = "Freely distributable, no fee; the source carries a 1985 notice limiting copying to personal, non-commercial use"
+licence_files = ["A68k.doc"]
+basis = "the second notice may not be covered by the Gibbs grant, so this part is fetched and never shipped"
+
+[[source]]
+url = "https://aminet.net/dev/asm/A68kGibbs.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/asm/A68kGibbs.lha"]
+size = 120512
+sha256 = "bc04d9b8c19a9d9500a3bc457bc5f596392326446c24312f5fc51e18791b5a32"
+
+[[wrapper]]
+name = "a68k"
+program = "A68k"
+
+[verify]
+exists = ["A68k"]

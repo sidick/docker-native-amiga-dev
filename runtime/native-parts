@@ -1,0 +1,20 @@
+#!/bin/sh
+# native-parts: say what this image contains.
+#   native-parts             table of parts, versions, kinds, licences, wrappers
+#   native-parts --json      the same, machine-readable
+#   native-parts --licences  print every part's licence files
+base=/opt/amiga
+case ${1:-} in
+    --json) cat "$base/CONTENTS.json" ;;
+    --licences|--licenses)
+        for d in "$base"/licences/*; do
+            [ -d "$d" ] || continue
+            for f in "$d"/*; do
+                [ -f "$f" ] || continue
+                printf '==== %s: %s ====\n' "$(basename "$d")" "$(basename "$f")"
+                cat "$f"; echo
+            done
+        done ;;
+    -h|--help) sed -n '2,5p' "$0" ;;
+    *) cat "$base/CONTENTS.txt" ;;
+esac

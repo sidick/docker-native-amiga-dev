@@ -1,0 +1,29 @@
+[part]
+id = "ec"
+name = "Amiga E (EC)"
+version = "3.3a"
+kind = "bundled"
+licence = "Freeware: distribute unmodified, not for sale (W. van Oortmerssen)"
+licence_files = ["ec33a/ec33a.readme"]
+basis = "the archive must not be changed. EC needs the modules from amigae33a.lha for any program that uses MODULE; see the ec-modules part"
+
+[[source]]
+url = "https://aminet.net/dev/e/ec33a.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/e/ec33a.lha"]
+size = 52366
+sha256 = "0b5f0a438ed8d685b55844da05a52533d615aac1a41b3a0c3fe448ee5939913c"
+
+# The modules live in the separate, optional ec-modules part. A missing
+# volume directory is harmless to volamos, so this is always written.
+[[write]]
+path = "ec33a/.volamos"
+content = """VOLUME=EMOD:../../ec-modules/Modules
+ASSIGN=EMODULES:EMOD:
+"""
+
+[[wrapper]]
+name = "ec"
+program = "ec33a/EC"
+
+[verify]
+exists = ["ec33a/EC"]

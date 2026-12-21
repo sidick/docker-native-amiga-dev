@@ -1,0 +1,88 @@
+[part]
+id = "gcc-16.2"
+name = "GCC (AmigaPorts native build)"
+version = "16.2-rc28"
+select = "16.2"
+family = "gcc"
+default = true
+kind = "bundled"
+licence = "GPLv3 with the GCC Runtime Library Exception 3.1; binutils GPLv3"
+basis = "release candidate: no final 16.2 exists. The package carries no licence file; source is AmigaPorts/gcc branch amiga16.2 and AmigaPorts/binutils-gdb amiga-2.47"
+
+[[source]]
+url = "https://github.com/AmigaPorts/m68k-amigaos-gcc/releases/download/v16.2-rc28/m68k-amigaos-gcc-16.2-rc28-m68k-amigaos.lha"
+size = 113709153
+sha256 = "dd5394c6a32bd4da931571a5530e237cb843c60b1749bf090b5e524fa126d719"
+
+# These binaries use 68040-only FPU instructions (FDMUL and friends), so a
+# 68020+FPU stops; cc1 loads as one large block and the driver needs a big stack.
+[[write]]
+path = "m68k-amigaos-gcc-16.2/bin/.volamos"
+content = """VOLUME=GCC:..
+CPU=68040
+RAM=256M
+STACK=3M
+"""
+
+[[wrapper]]
+name = "gcc-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/gcc"
+aliases = ["gcc"]
+
+[[wrapper]]
+name = "g++-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/g++"
+aliases = ["g++"]
+
+[[wrapper]]
+name = "m68k-amigaos-gcc-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/gcc"
+aliases = ["m68k-amigaos-gcc"]
+
+[[wrapper]]
+name = "m68k-amigaos-g++-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/g++"
+aliases = ["m68k-amigaos-g++"]
+
+[[wrapper]]
+name = "m68k-amigaos-ld-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/ld"
+aliases = ["m68k-amigaos-ld"]
+
+[[wrapper]]
+name = "m68k-amigaos-ar-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/ar"
+aliases = ["m68k-amigaos-ar"]
+
+[[wrapper]]
+name = "m68k-amigaos-nm-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/nm"
+aliases = ["m68k-amigaos-nm"]
+
+[[wrapper]]
+name = "m68k-amigaos-objdump-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/objdump"
+aliases = ["m68k-amigaos-objdump"]
+
+[[wrapper]]
+name = "m68k-amigaos-strip-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/strip"
+aliases = ["m68k-amigaos-strip"]
+
+[[wrapper]]
+name = "m68k-amigaos-ranlib-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/ranlib"
+aliases = ["m68k-amigaos-ranlib"]
+
+[[wrapper]]
+name = "m68k-amigaos-size-16.2"
+program = "m68k-amigaos-gcc-16.2/bin/size"
+aliases = ["m68k-amigaos-size"]
+
+# vasm 2.0f ships in the package, unmodified.
+[[wrapper]]
+name = "vasmm68k_mot"
+program = "m68k-amigaos-gcc-16.2/bin/vasmm68k_mot"
+
+[verify]
+exists = ["m68k-amigaos-gcc-16.2/bin/gcc", "m68k-amigaos-gcc-16.2/libexec/gcc/m68k-amigaos/16/cc1"]

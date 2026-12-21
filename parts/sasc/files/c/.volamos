@@ -1,0 +1,8 @@
+# SAS/C 6.58 under volamos. Relative paths resolve against this file's directory.
+VOLUME=SC:..
+VOLUME=LIB:../lib
+VOLUME=INCLUDE:../include
+VOLUME=CXXINCLUDE:../cxxinclude
+# sc finds slink and its other tools through C:
+ASSIGN=C:SC:c
+CPU=68020

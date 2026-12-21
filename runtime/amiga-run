@@ -1,0 +1,167 @@
+#!/bin/sh
+# amiga-run: start one Amiga program under volamos for a generated wrapper.
+#
+#   amiga-run -x PROGRAM [-t SECONDS] [-v VOLAMOS_ARG]... [-a PREPEND_ARG]... -- GUEST_ARG...
+#
+# PROGRAM is an absolute host path (inside the image). Its directory's
+# `.volamos` supplies the part's volumes, assigns, CPU, FPU and stack; this
+# script adds only what depends on the invocation:
+#
+#   * WORK: is the current directory's mapped root (/work, or the cwd itself
+#     when it is outside /work), and the guest starts in the matching
+#     subdirectory;
+#   * a limited, explicit path translation of the guest arguments (see below);
+#   * stdin is /dev/null unless it is a terminal or AMIGA_STDIN=keep, because
+#     several tools read the console and wait forever on an open pipe;
+#   * the tool's exit code is passed through unchanged, except that
+#     AMIGA_WARN_OK=1 maps the Amiga warning code 5 to 0.
+#
+# Environment (all optional):
+#   AMIGA_WORKDIR          container directory that WORK: maps to (default /work)
+#   AMIGA_NO_PATH_TRANSLATION=1   pass guest arguments through untouched
+#   AMIGA_STDIN=keep       leave stdin as it is
+#   AMIGA_WARN_OK=1        exit 0 when the tool returns 5
+#   AMIGA_TIMEOUT=SECONDS  volamos run-time limit (exit 97 on timeout); replaces a
+#                          part's own default (-t)
+#   AMIGA_VOLAMOS_ARGS     extra volamos flags, split on spaces (e.g. "-s" to snoop)
+#   AMIGA_SIDECARS=keep    keep the .uaem metadata sidecar files volamos writes
+#                          beside created files (default: none in WORK:, when
+#                          the image's volamos supports --no-sidecars)
+#   AMIGA_VOLAMOS          volamos binary (default /usr/local/bin/volamos)
+#   AMIGA_VERBOSE=1        print the command line before running it
+
+set -u
+# No pathname expansion: guest arguments such as '*.c' or 'dir/#?.dat' are
+# the guest's patterns, not ours.
+set -f
+
+program=
+timeout=
+vargs=
+pre=
+while [ $# -gt 0 ]; do
+    case $1 in
+        -x) program=$2; shift 2 ;;
+        -t) timeout=$2; shift 2 ;;
+        -v) vargs="$vargs
+$2"; shift 2 ;;
+        -a) pre="$pre
+$2"; shift 2 ;;
+        --) shift; break ;;
+        *) echo "amiga-run: bad option $1" >&2; exit 98 ;;
+    esac
+done
+[ -n "$program" ] || { echo "amiga-run: no program" >&2; exit 98; }
+
+volamos=${AMIGA_VOLAMOS:-/usr/local/bin/volamos}
+
+# volamos keeps the default SYS: volume under $HOME; an unwritable or unset
+# HOME (a bare --user) must not stop it.
+if [ -z "${HOME:-}" ] || [ ! -w "$HOME" ]; then
+    HOME=/tmp
+    export HOME
+fi
+
+work=${AMIGA_WORKDIR:-/work}
+cwd=$(pwd -P)
+case $cwd in
+    "$work") rel= ;;
+    "$work"/*) rel=${cwd#"$work"/} ;;
+    *) work=$cwd; rel= ;;
+esac
+
+# Path translation: only whole arguments, only two rules.
+#   1. an absolute container path under WORK's root becomes WORK:path
+#   2. leading "./" is dropped and each leading "../" becomes "/" (the Amiga
+#      parent-directory form)
+# Everything else (options, keyword=value, anything with a ':') is untouched.
+translate() {
+    a=$1
+    case $a in
+        "$work") printf '%s\n' "WORK:" ; return ;;
+        "$work"/*) printf '%s\n' "WORK:${a#"$work"/}" ; return ;;
+        *:*) printf '%s\n' "$a" ; return ;;
+        ./*|../*) ;;
+        *) printf '%s\n' "$a" ; return ;;
+    esac
+    while :; do
+        case $a in
+            ./*) a=${a#./} ;;
+            ../*) a=${a#../}; pfx="${pfx:-}/" ;;
+            *) break ;;
+        esac
+    done
+    printf '%s\n' "${pfx:-}$a"
+}
+
+# Build the argument list in "$@" (POSIX sh has no arrays).
+guest_args=
+n=0
+for arg in "$@"; do
+    if [ "${AMIGA_NO_PATH_TRANSLATION:-}" = 1 ]; then
+        t=$arg
+    else
+        pfx=
+        t=$(translate "$arg")
+        pfx=
+    fi
+    guest_args="$guest_args
+$t"
+    n=$((n + 1))
+done
+
+set --
+# T: is a fresh directory per volamos process. Tools that pick their own
+# temporary-file names (GCC, with a deterministic name, writes ccXXXXXX.s
+# into the current directory when no temp directory is set) would otherwise
+# collide in parallel builds such as `make -j`.
+set -- -V "WORK:$work" --cwd "WORK:$rel" --var TMPDIR=T: --var TMP=T: --var TEMP=T:
+# Created files get no .uaem sidecar unless asked: build output directories
+# stay clean. Only WORK: is ever written to. Needs a volamos with the flag.
+if [ "${AMIGA_SIDECARS:-}" != keep ] && [ -e /opt/amiga/shared/has-no-sidecars ]; then
+    set -- "$@" --no-sidecars WORK
+fi
+oldifs=$IFS
+IFS='
+'
+for v in $vargs; do
+    [ -n "$v" ] && set -- "$@" "$v"
+done
+if [ -n "${AMIGA_VOLAMOS_ARGS:-}" ]; then
+    IFS=' '
+    for v in $AMIGA_VOLAMOS_ARGS; do set -- "$@" "$v"; done
+    IFS='
+'
+fi
+# The caller's AMIGA_TIMEOUT replaces the part's default; volamos rejects a
+# repeated --timeout, so exactly one is passed.
+timeout=${AMIGA_TIMEOUT:-$timeout}
+if [ -n "$timeout" ]; then
+    set -- "$@" --timeout "$timeout"
+fi
+set -- "$@" "$program"
+# Prepended default arguments first, then the user's.
+for v in $pre; do
+    [ -n "$v" ] && set -- "$@" "$v"
+done
+if [ "$n" -gt 0 ]; then
+    # $guest_args starts with a newline; empty guest arguments are not
+    # representable this way and are dropped.
+    for v in $guest_args; do set -- "$@" "$v"; done
+fi
+IFS=$oldifs
+
+if [ ! -t 0 ] && [ "${AMIGA_STDIN:-}" != keep ]; then
+    exec </dev/null
+fi
+
+if [ "${AMIGA_VERBOSE:-}" = 1 ]; then
+    printf 'amiga-run:' >&2
+    for v in "$volamos" "$@"; do printf ' %s' "$v" >&2; done
+    printf '\n' >&2
+fi
+
+"$volamos" "$@"
+rc=$?
+if [ "$rc" = 5 ] && [ "${AMIGA_WARN_OK:-}" = 1 ]; then rc=0; fi
+exit $rc

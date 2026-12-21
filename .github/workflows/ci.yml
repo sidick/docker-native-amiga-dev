@@ -1,0 +1,95 @@
+name: ci
+
+# Builds the shared image, runs the smoke tests, and checks the multi-platform
+# build. The volamos image is an input, so a new volamos release can trigger a
+# run (repository_dispatch, type volamos-release, client_payload.image).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      volamos_image:
+        description: volamos image to build on (a digest is best)
+        default: ghcr.io/sidick/volamos:latest
+  repository_dispatch:
+    types: [volamos-release]
+  schedule:
+    - cron: '17 4 * * 1'
+
+env:
+  VOLAMOS_IMAGE: ${{ inputs.volamos_image || github.event.client_payload.image || 'ghcr.io/sidick/volamos:latest' }}
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lhasa (the build unpacks .lha archives with it, not 7-Zip)
+        run: sudo apt-get update && sudo apt-get install -y lhasa
+      - name: Validate every part
+        run: python3 build.py check
+      - name: Build the shared image
+        run: python3 build.py image --tag native:ci --volamos-image "$VOLAMOS_IMAGE"
+      - name: Smoke tests
+        run: tests/smoke.sh native:ci
+      - name: The publish guard refuses a private image
+        run: |
+          if python3 build.py image --publish --with vbcc --tag native:nope; then
+            echo "the guard did not refuse a fetched part"; exit 1
+          fi
+
+  multiarch:
+    # The staged tree is the same on both architectures; this checks that the
+    # Dockerfile builds for each (the Delete stage runs on the build platform).
+    needs: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lhasa
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - run: python3 build.py stage
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: VOLAMOS_IMAGE=${{ env.VOLAMOS_IMAGE }}
+          push: false
+
+  publish:
+    # Only for version tags, and only the shared (all-bundled) image.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [image, multiarch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lhasa
+      - run: python3 build.py stage
+      - name: Labels (fails if any fetched or provided part is staged)
+        id: labels
+        run: |
+          python3 build.py labels --require-redistributable > labels.txt
+          { echo 'labels<<EOF'; cat labels.txt; echo EOF; } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: VOLAMOS_IMAGE=${{ env.VOLAMOS_IMAGE }}
+          labels: ${{ steps.labels.outputs.labels }}
+          tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          push: true

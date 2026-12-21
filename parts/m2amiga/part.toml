@@ -1,0 +1,41 @@
+[part]
+id = "m2amiga"
+name = "M2AMIGA"
+version = "4.4d"
+kind = "bundled"
+licence = "MIT, copyright 1987-2004 A+L AG"
+licence_files = ["M2Amiga-4.4/README"]
+basis = "open-sourced by its authors and A+L AG in November 2000"
+
+[[source]]
+url = "https://m2amiga.claudio.ch/binaries-4.4.zip"
+size = 1420477
+sha256 = "1f4c3d38c406170705e9596f842d9a9bebbed205d45a60ebb175999a812722a8"
+format = "zip"
+
+# m2c and m2l read M2:path, a list of project directories (one per line).
+[[write]]
+path = "M2Amiga-4.4/path"
+content = "M2:\n"
+
+[[write]]
+path = "M2Amiga-4.4/.volamos"
+content = "VOLUME=M2:.\n"
+
+# The real m2amiga.library lives beside the tools and must be loaded from disk.
+[[wrapper]]
+name = "m2c"
+program = "M2Amiga-4.4/m2c"
+volamos = ["--libs-dir", "/opt/amiga/m2amiga/M2Amiga-4.4"]
+# With a missing source file m2c falls into its interactive prompt and spins at
+# end of input; bound it (AMIGA_TIMEOUT overrides).
+timeout = 600
+
+[[wrapper]]
+name = "m2l"
+program = "M2Amiga-4.4/m2l"
+volamos = ["--libs-dir", "/opt/amiga/m2amiga/M2Amiga-4.4"]
+timeout = 600
+
+[verify]
+exists = ["M2Amiga-4.4/m2c", "M2Amiga-4.4/m2l", "M2Amiga-4.4/sym/InOut.sym"]

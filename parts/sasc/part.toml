@@ -1,0 +1,24 @@
+[part]
+id = "sasc"
+name = "SAS/C"
+version = "6.58"
+kind = "provided"
+licence = "Proprietary; you supply your own licensed copy"
+basis = "only the run-time configuration is ours; build with --provide sasc=DIR where DIR holds your c/, include/ and lib/"
+
+[provided]
+files = ["c/sc", "c/slink", "include/stdio.h", "lib/sc.lib"]
+
+# parts/sasc/files/ is laid over the provided tree: it carries c/.volamos.
+
+[[wrapper]]
+name = "sc"
+program = "c/sc"
+
+[[wrapper]]
+name = "slink"
+program = "c/slink"
+
+[[wrapper]]
+name = "smake"
+program = "c/smake"

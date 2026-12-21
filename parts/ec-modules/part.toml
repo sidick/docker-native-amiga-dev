@@ -1,0 +1,24 @@
+[part]
+id = "ec-modules"
+name = "Amiga E 3.3a distribution (modules)"
+version = "3.3a"
+kind = "fetched"
+data = true
+licence = "Freeware: must be distributed as a whole, with no partial distributions or modifications"
+licence_files = ["E_v3.3a/README"]
+basis = "fetched on request (--with ec-modules) so the shared image never carries a partial copy; the author's terms allow only the whole archive"
+
+[[source]]
+url = "https://aminet.net/dev/e/amigae33a.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/e/amigae33a.lha"]
+size = 1692229
+sha256 = "d0b8bb93d7dfb3c45a0125ac99d396d6c8ac6b9e55e325799facfd89bb8faa7f"
+
+# The modules are a second archive inside the first.
+[[unpack]]
+archive = "E_v3.3a/Modules.lha"
+into = "."
+remove = false
+
+[verify]
+exists = ["Modules/dos.m", "Modules/dos/dos.m"]
