@@ -4,7 +4,7 @@ name = "Free Pascal"
 version = "3.2.2"
 kind = "bundled"
 licence = "GPL (compiler); modified LGPL (run-time library: programs may be distributed without source)"
-licence_files = ["FPC-3.2.2/ReadMe.Amiga", "FPC-3.2.2/3rdParty/vasm/LICENSE", "FPC-3.2.2/3rdParty/vlink/LICENSE"]
+licence_files = ["SOURCE.txt", "FPC-3.2.2/ReadMe.Amiga", "FPC-3.2.2/3rdParty/vasm/LICENSE", "FPC-3.2.2/3rdParty/vlink/LICENSE"]
 basis = "the Amiga archive also carries vasm and vlink under their own terms (unmodified redistribution only); source is the Free Pascal git repository"
 
 [[source]]

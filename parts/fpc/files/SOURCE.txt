@@ -1,0 +1,13 @@
+Source for Free Pascal in this image
+====================================
+
+/opt/amiga/fpc is the unmodified Amiga archive fpc-3.2.2-m68k-amiga.lha (Aminet dev/lang, 40,080,739
+bytes, SHA-256 3ebe3d1222d46dce06f02e65643f41ab3bf3000d8d6bd74b50d6fe095aa4af23), Free Pascal 3.2.2.
+
+The compiler is GPL and the run-time library is under a modified LGPL (programs linked with it may be
+distributed without source). The source is in the Free Pascal git repository,
+https://gitlab.com/freepascal.org/fpc/source, tag release_3_2_2.
+
+The archive's 3rdParty directory carries vasm and vlink under their own terms (their LICENSE files are in
+it). We have not checked that the repository matches this build exactly; ask in
+https://github.com/sidick/docker-native-amiga-dev/issues if you need the exact source.

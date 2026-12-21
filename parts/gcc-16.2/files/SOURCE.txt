@@ -1,0 +1,24 @@
+Source for GCC 16.2 and binutils in this image
+==============================================
+
+The compiler in /opt/amiga/gcc-16.2 is the unmodified Amiga-hosted release package
+m68k-amigaos-gcc-16.2-rc28-m68k-amigaos.lha from
+  https://github.com/AmigaPorts/m68k-amigaos-gcc/releases/tag/v16.2-rc28
+
+The corresponding source is in AmigaPorts' repositories at that release:
+  - the build repository, tag v16.2-rc28 (commit e25e3fa31a7d08693ca1e6b087f60ef77732b86a):
+      https://github.com/AmigaPorts/m68k-amigaos-gcc
+  - GCC, binutils, libnix, newlib, clib2, libdebug and the other modules, each at the tag
+    m68k-amigaos-gcc-v16.2-rc28 in its own repository under https://github.com/AmigaPorts/
+    The exact commit of every module is listed in the package's own manifest:
+      m68k-amigaos-gcc-16.2/.manifest
+    (that manifest records the build repository's commit as "-dirty": AmigaPorts built the package
+    with changes that were not in the tagged commit. We cannot tell what they were.)
+
+To get the source: git clone --branch v16.2-rc28 https://github.com/AmigaPorts/m68k-amigaos-gcc
+then "make update" with the tags named in .manifest.
+
+GCC is GPLv3 with the GCC Runtime Library Exception; binutils is GPLv3. This image does not change
+the package. These directions are kept here for as long as the image is distributed. If AmigaPorts'
+repositories ever become unavailable, ask in https://github.com/sidick/docker-native-amiga-dev/issues
+for a copy.

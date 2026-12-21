@@ -1,0 +1,13 @@
+Source for GCC 2.95.3 and ixemul in this image
+==============================================
+
+/opt/amiga/gcc-2.95 is the unmodified ADE package ADE.lha (Aminet dev/gcc/ADE.lha, 20,641,053 bytes,
+SHA-256 24089a3437b32cf83d995e42345becc8e0d41a057e3fab1667139c4bafaea3d3).
+
+GCC 2.95.3 (GPLv2 with the libgcc exception) source: https://github.com/adtools/amigaos-gcc-2.95.3
+ixemul.library (LGPLv2 or later per its COPYRIGHT file) source: https://github.com/jjodevbase/ixemul
+(also mirrored at AmigaPorts/ixemul).
+
+We have not checked that those repositories match this binary package exactly, and ADE's readme states
+no licence and no source offer. If you need the exact source, ask in
+https://github.com/sidick/docker-native-amiga-dev/issues.

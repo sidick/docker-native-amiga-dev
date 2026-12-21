@@ -6,6 +6,7 @@ select = "2.95"
 family = "gcc"
 kind = "bundled"
 licence = "GPLv2 (LGPLv2 for libgcc and ixemul); the ADE readme states no licence"
+licence_files = ["SOURCE.txt"]
 basis = "the package carries ixemul.library; source is github.com/adtools/amigaos-gcc-2.95.3. Only hello world was tried with ixemul"
 
 [[source]]

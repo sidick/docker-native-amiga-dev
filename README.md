@@ -284,6 +284,16 @@ Every tool is a *part* (`parts/<id>/part.toml`) of one of three kinds:
 
 The shared image contains only bundled parts.
 
+## Licences and source
+
+The code in this repository is MIT (`LICENSE`); `tools/sdk/amigaports` is GPL-2.0 and `vendor/` is MIT.
+The image ships third-party software, each part under its own licence. In the image,
+`native-parts --licences` prints every part's licence texts, and for the GPL compilers a `SOURCE.txt` saying
+where the corresponding source is (GCC 16.2 and GCC 2.95 and Free Pascal in the upstream repositories named
+there, GCC 6.5 in this repository's `gcc65-20261221` release, which carries the source archives). The
+shared SDK tree keeps each SDK's original archive whole. `phase-0.md` and `sdks.md` record how each licence
+was read, and what is still unclear (some SDKs inside the GCC 16.2 package).
+
 ## How it works
 
 ```
