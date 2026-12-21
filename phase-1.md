@@ -73,6 +73,28 @@ image containing the toolchains that already run.
 6. **`.uaem` sidecars** appear next to every file the guest creates. Not yet
    handled (see below).
 
+## GCC 6.5 built from source (21 Dec)
+
+Instead of fetching the third-party Aminet binary, `tools/gcc65/Dockerfile` builds
+bebbo's native GCC 6.5 from `franke.ms/git/bebbo/amiga-gcc` (commit `80301e3`) and
+its modules, pinned by commit in `tools/gcc65/pins.txt`. It builds a cross toolchain
+(`make min ndk ndk13`), then the native package, and writes `MANIFEST.txt` (every
+commit, plus the SHA-256 of each downloaded input) and one source archive per module,
+the corresponding source for the GPL. First build: 11 minutes of compile in the cached
+Docker VM; the package is 48.1 MB.
+- **Works**: `gcc 6.5.0b 20261216163111` compiles and runs C (`-noixemul` and the default
+  runtime), C++ and a program using the NDK headers, under volamos 0.27.0.
+- **Differs from the Aminet package** only in extras: it lacks the AHI and CyberGraphX
+  SDK headers (those came from `make all`'s libSDL12 build, which needs `aminet.net`,
+  down at the time) and has bebbo's ixemul header tree. 2,932 files against 2,687.
+- **Build problems met**: `aminet.net` returned 502 for the AHI SDK (avoided by not
+  building libSDL12); `lbzip2` and `xxd` were missing in the build container.
+- **Not done**: the release. `.github/workflows/gcc65.yml` (untested) builds this in CI
+  and publishes the package, manifest and sources as a release; the `gcc-6.5` part
+  would then fetch that asset by SHA-256 and become bundled. Until then `gcc-6.5`
+  remains the optional Aminet download. A rebuild from `pins.txt` has not been checked
+  for identical output yet.
+
 ## Not done yet
 
 - **vasm (decided 21 Dec): optional.** The vasm in the GCC 16.2 package is Frank

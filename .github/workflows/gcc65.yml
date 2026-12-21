@@ -1,0 +1,47 @@
+name: build-gcc65
+
+# Builds bebbo's native GCC 6.5 for the Amiga from source and publishes the
+# package, its manifest (the commit of every module) and the matching source
+# archives as a release. The part parts/gcc-6.5 then pins the release asset by
+# sha256. Run it by hand when the pinned commits change; it takes a while.
+on:
+  workflow_dispatch:
+    inputs:
+      amiga_gcc_ref:
+        description: commit of franke.ms/git/bebbo/amiga-gcc to build
+        default: master
+      release_tag:
+        description: release to create (for example gcc65-20261221)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the cross toolchain, the native one, and the package
+        uses: docker/build-push-action@v6
+        with:
+          context: tools/gcc65
+          file: tools/gcc65/Dockerfile
+          build-args: AMIGA_GCC_REF=${{ inputs.amiga_gcc_ref }}
+          outputs: type=local,dest=out
+          cache-from: type=gha,scope=gcc65
+          cache-to: type=gha,mode=max,scope=gcc65
+      - name: Checksums
+        run: |
+          cd out
+          sha256sum *.lha MANIFEST.txt sources/* | tee SHA256SUMS
+          ls -l
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.release_tag }}" --repo "$GITHUB_REPOSITORY" \
+            --title "GCC 6.5 native, built from source (${{ inputs.release_tag }})" \
+            --notes "Built from bebbo's amiga-gcc at ${{ inputs.amiga_gcc_ref }} with every module pinned by commit in MANIFEST.txt. Source archives are attached; SHA256SUMS lists every file." \
+            out/*.lha out/*.readme out/MANIFEST.txt out/SHA256SUMS out/sources/*
