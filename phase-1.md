@@ -92,8 +92,16 @@ Docker VM; the package is 48.1 MB.
 - **Not done**: the release. `.github/workflows/gcc65.yml` (untested) builds this in CI
   and publishes the package, manifest and sources as a release; the `gcc-6.5` part
   would then fetch that asset by SHA-256 and become bundled. Until then `gcc-6.5`
-  remains the optional Aminet download. A rebuild from `pins.txt` has not been checked
-  for identical output yet.
+  remains the optional Aminet download.
+- **Rebuild from the pins (checked)**: a second build from `pins.txt` fetched
+  byte-identical source (the `gcc`, `binutils` and `libnix` archives match) and produced
+  a package with the same 2,932 files, of which four differ: the ixemul `libc.a`
+  variants (`libc.a`, `libc_p.a`, and the `libb` and `libb32/libm020` copies),
+  most likely member timestamps inside the `ar` archives. The compiler and
+  tool binaries are identical, so the `.lha` as a whole differs only through those
+  and archive timestamps. The manifest differs by one line: the freetype source
+  archive, which only the first build downloaded (libSDL12's, not used by the
+  package). So "same source, same compiler binaries", not "same bytes".
 
 ## Not done yet
 
