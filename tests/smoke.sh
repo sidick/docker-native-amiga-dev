@@ -204,6 +204,7 @@ if run "$IMAGE" test -d /opt/amiga/ec-modules; then
     check "ec compiles a program that imports a module" 0 $?
     check "module program runs" "sum 42" "$(amiga mod 2>&1)"
 fi
+# GCC 6.5 is bundled (built from source), so this runs on every image
 if has gcc-6.5; then
     run -e AMIGA_GCC=6.5 "$IMAGE" gcc -noixemul -O1 hello.c -o hello65 >/dev/null 2>&1
     check "gcc 6.5 compiles" 0 $?

@@ -89,7 +89,8 @@ Docker VM; the package is 48.1 MB.
   down at the time) and has bebbo's ixemul header tree. 2,932 files against 2,687.
 - **Build problems met**: `aminet.net` returned 502 for the AHI SDK (avoided by not
   building libSDL12); `lbzip2` and `xxd` were missing in the build container.
-- **Not done**: the release. `.github/workflows/gcc65.yml` (untested) builds this in CI
+- **Release published (21 Dec)**: `gcc65-20261221` in this repository holds the package, manifest, checksums and the 14 source archives; the `gcc-6.5` part is now bundled and fetches that asset by SHA-256, with the GPL texts and a source statement in its licences. (Superseded text follows.)
+- **Not done (superseded)**: the release. `.github/workflows/gcc65.yml` (untested) builds this in CI
   and publishes the package, manifest and sources as a release; the `gcc-6.5` part
   would then fetch that asset by SHA-256 and become bundled. Until then `gcc-6.5`
   remains the optional Aminet download.

@@ -1,5 +1,7 @@
 # Phase 0: Feasibility and Licence Survey
 
+> Update, 21 Dec 2026: GCC 6.5 is now built from source by `tools/gcc65` and bundled (release `gcc65-20261221`); the table row below describes the earlier plan to fetch the Aminet binary.
+
 **Status: complete, 21 Dec 2026. Decision: GO.** The outcome and the Phase 1 list are at the end of this file; results are in the licence table above and in `phase-0-survey.md`.
 
 Part of `native-dev-image-proposal.md`. One weekend of work, plus a few days of waiting for replies.

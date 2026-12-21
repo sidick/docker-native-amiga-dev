@@ -4,15 +4,15 @@ name = "GCC 6.5.0b (bebbo, native)"
 version = "6.5.0b"
 select = "6.5"
 family = "gcc"
-kind = "fetched"
-licence = "GPL (gcc, binutils); libnix public domain; ixemul GPLv2"
-basis = "the only published native binary is a third-party Aminet upload with no source or written offer, so it is fetched, never shipped; source is franke.ms/git/bebbo/amiga-gcc (branch master, gcc branch amiga6)"
+kind = "bundled"
+licence = "GPLv3 with the GCC Runtime Library Exception (gcc); GPL (binutils); libnix public domain; ixemul GPLv2"
+licence_files = ["SOURCE.txt", "COPYING3", "COPYING.RUNTIME"]
+basis = "built from source by tools/gcc65 at the commits in its MANIFEST.txt; the corresponding source is attached to the release this is fetched from (see SOURCE.txt in the licences)"
 
 [[source]]
-url = "https://aminet.net/dev/gcc/GCC6.5.0b-Native.lha"
-mirrors = ["https://ftp.fau.de/aminet/dev/gcc/GCC6.5.0b-Native.lha"]
-size = 47066233
-sha256 = "d4d6ccd5c9902bb85b4872ba55d79b5faa15df136739f26045b36c39778c113b"
+url = "https://github.com/sidick/docker-native-amiga-dev/releases/download/gcc65-20261221/GCC6.5.0b-Native.lha"
+size = 48125704
+sha256 = "38fc8859aa018d3b38dc7ae3bcfad572d87667edb725510b01108933698f5a3a"
 
 [[write]]
 path = "GCC6.5.0b-Native/C/.volamos"

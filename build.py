@@ -268,6 +268,9 @@ def stage_part(pid, p, provide, stage):
             f.write(w["content"])
         if w.get("executable"):
             os.chmod(dst, 0o755)
+    # files/ is laid over the unpacked part first, so licence_files can name them
+    if os.path.isdir(os.path.join(p["dir"], "files")):
+        shutil.copytree(os.path.join(p["dir"], "files"), pdir, dirs_exist_ok=True, symlinks=True)
     normalise_modes(pdir)
     for rel in p["verify"].get("exists", []):
         if not os.path.lexists(safe_join(pdir, rel)):
@@ -280,8 +283,6 @@ def stage_part(pid, p, provide, stage):
         if not os.path.isfile(src):
             raise BuildError(f"{pid}: licence file {rel} not found")
         shutil.copy(src, os.path.join(lic, os.path.basename(rel)))
-    if os.path.isdir(os.path.join(p["dir"], "files")):
-        shutil.copytree(os.path.join(p["dir"], "files"), pdir, dirs_exist_ok=True, symlinks=True)
 
 
 # -------------------------------------------------------------- wrappers ---

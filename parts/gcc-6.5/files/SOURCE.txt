@@ -1,0 +1,15 @@
+GCC 6.5.0b (native) in this image was built from source by tools/gcc65 in
+https://github.com/sidick/docker-native-amiga-dev
+
+The corresponding source, one archive per module at the exact commits used, and
+the manifest that lists those commits, are attached to the release
+  https://github.com/sidick/docker-native-amiga-dev/releases/tag/gcc65-20261221
+(gcc.tar.xz, binutils.tar.xz, libnix.tar.xz, newlib-cygwin.tar.xz and the others;
+MANIFEST.txt; SHA256SUMS).
+
+The upstream repositories are franke.ms/git/bebbo/amiga-gcc (commit 80301e3c) and
+its modules; the commit of each is in MANIFEST.txt and tools/gcc65/pins.txt.
+
+COPYING3 and COPYING.RUNTIME are the GPLv3 and the GCC Runtime Library Exception
+from the GCC source. Binutils and the other modules carry their own licences in
+their source archives.

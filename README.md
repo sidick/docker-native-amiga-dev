@@ -35,6 +35,7 @@ just work. Run as yourself (`--user`) so the files you create are yours.
 | Tool | Version | Language | Commands | Licence |
 |---|---|---|---|---|
 | GCC (AmigaPorts native build) | 16.2-rc28 (release candidate) | C, C++ | `gcc` `g++` `gcc-16.2` `g++-16.2`, `m68k-amigaos-gcc`/`-g++`/`-ld`/`-ar`/`-nm`/`-objdump`/`-strip`/`-ranlib`/`-size` | GPLv3 + runtime exception |
+| GCC (bebbo, native, built from source here) | 6.5.0b | C, C++ | `gcc-6.5` `g++-6.5` (also `gcc` with `AMIGA_GCC=6.5`) | GPLv3 + runtime exception |
 | GCC (ADE) | 2.95.3 | C, C++ | `gcc-2.95` `g++-2.95` (also `gcc` with `AMIGA_GCC=2.95`) | GPLv2 |
 | E-VO | 3.10.0 | E | `evo` | public domain, not for sale |
 | Amiga E (EC) | 3.3a | E | `ec` | freeware, unmodified |
@@ -57,7 +58,6 @@ image built with any of them is labelled `amiga.native.redistributable=no`.
 |---|---|---|
 | vbcc 0.9h | `--with vbcc` | `vc`, plus its own `vlink` and `vasmm68k_mot-vbcc` (Volker Barthelmann's originals) |
 | vasm 2.0f, Frank Wille's fork | `--with vasm` | `vasmm68k_mot` (see [vasm](#vasm-your-choice)) |
-| GCC 6.5.0b (bebbo, native) | `--with gcc-6.5` | `gcc-6.5` `g++-6.5` |
 | Amiga E modules (`MODULE` imports) | `--with ec-modules` | used by `ec` |
 | A68k 2.71 | `--with a68k` | `a68k` |
 | SAS/C 6.58 (your licensed copy) | `--provide sasc=DIR` | `sc` `slink` `smake` |
@@ -135,6 +135,7 @@ amiga make CC=gcc-2.95      # pick another compiler
 Versioned names are always unambiguous; plain `gcc` is the default (16.2).
 
 ```sh
+amiga gcc-6.5 -noixemul hello.c -o hello        # GCC 6.5 (bebbo) with libnix
 amiga gcc-2.95 -noixemul hello.c -o hello       # GCC 2.95 with libnix
 amiga gcc-2.95 hello.c -o hello_ix              # GCC 2.95 with ixemul (the default there)
 docker run --rm -e AMIGA_GCC=2.95 ... native:dev gcc hello.c -o hello   # choose by variable
@@ -189,13 +190,12 @@ amiga phxass t.s TO t.o NOEXE                     # PhxAss; without NOEXE it wri
 amiga vasmm68k_mot -Fhunk -o t.o t.s              # vasm (optional part, see below)
 ```
 
-### vbcc, A68k, SAS/C and GCC 6.5 (private images)
+### vbcc, A68k and SAS/C (private images)
 
 ```sh
 amiga vc hello.c -o hello                 # vbcc, targeting AmigaOS 68k
 amiga a68k t.s                            # writes t.o (the source must end with END)
 amiga sc hello.c LINK TO hello            # SAS/C
-amiga gcc-6.5 -noixemul hello.c -o hello  # bebbo GCC 6.5
 ```
 
 ## Settings
@@ -250,7 +250,7 @@ GCC and the other tools do not need either.
 ./build.py list                       # parts and their kinds
 ./build.py check                      # validate every parts/*/part.toml
 ./build.py image --tag native:dev     # stage the parts and build the shared image
-./build.py image --with vbcc --with gcc-6.5 --with ec-modules --with a68k \
+./build.py image --with vbcc --with vasm --with ec-modules --with a68k \
                  --provide sasc=$HOME/amiga/sasc --tag native:private
 ./build.py image --publish ...        # refuses if any fetched or provided part is included
 tests/smoke.sh native:dev             # SMOKE_PRIVATE=1 tests/smoke.sh native:private
