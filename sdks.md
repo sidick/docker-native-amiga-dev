@@ -103,9 +103,23 @@ running on an Amiga or an emulator.
    party), P96 and CyberGraphX, Poseidon, Warp3D, MUI.
 2. **Staleness.** Aminet files get replaced in place; the SHA-256 values above are AmigaPorts'
    at v16.2-rc28.
-3. **Other compilers.** DICE, vbcc, SAS/C and the older GCCs cannot see these headers without
-   help. The package already carries generated glue (`inline`, `pragmas`, `pragma`, `proto`,
-   `lvo`, `defines`, `interfaces`) that may let them share it with `-I`; untested.
+3. **Other compilers (tested 21 Dec, partly).** The headers choose glue by compiler:
+   `proto/*.h` includes `inline/*.h` for GCC, `inline/*_protos.h` for vbcc and
+   `pragmas/*_pragmas.h` for anything else (SAS/C, DICE), and all three sets are in the package.
+   Compiling a small ReqTools program against the package's trees (`-I` for `include` and
+   `ndk-include`):
+   - GCC 16.2: works (its own tree).
+   - GCC 6.5 (the source-built package, which lacks AHI and CyberGraphX): works, with only
+     harmless warnings, so the 16.2 SDK headers can be shared with it.
+   - DICE: fails. NDK 3.2's `exec_protos.h` uses `__stdargs`, which DICE does not know, so DICE
+     cannot use NDK 3.2 headers unchanged, and so not the SDKs that include them.
+   - GCC 2.95: fails inside NDK 3.2's `dosextens.h`.
+   - vbcc and SAS/C: not tried yet.
+   So "an SDK usable from every compiler" is not free: a compiler needs system headers it can
+   parse, and the SDK headers sit on top of them. Where it fails, the compiler would need its own
+   NDK-era headers plus SDK headers that compile against them, and that is per-pair work.
+   Design consequence: SDKs should live in a shared area (not inside the GCC 16.2 part), with a
+   recorded, tested list of which compilers can use which, not an assumption.
 4. **Which belong in the shared image** if any turn out not to be redistributable: remove from the
    package with a `[[remove]]` step and offer an `amiga-sdk add`-style fetch for those.
 
