@@ -48,6 +48,17 @@ name = "vc"
 program = "vbcc_bin_amigaos68k/bin/vc"
 args = ["+aos68k"]
 
+# vbcc's archive carries Volker Barthelmann's vasm and vlink, from before the
+# 2026 split; exposed under their own names for anyone who wants an assembler
+# or linker without Frank Wille's fork (see the `vasm` part).
+[[wrapper]]
+name = "vasmm68k_mot-vbcc"
+program = "vbcc_bin_amigaos68k/bin/vasmm68k_mot"
+
+[[wrapper]]
+name = "vlink"
+program = "vbcc_bin_amigaos68k/bin/vlink"
+
 [verify]
 exists = ["vbcc_bin_amigaos68k/bin/vc", "vbcc_bin_amigaos68k/config/aos68k",
           "vbcc_bin_amigaos68k/targets/m68k-amigaos/include"]

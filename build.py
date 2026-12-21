@@ -74,7 +74,7 @@ def load_parts():
             raise BuildError(f"{path}: part.id {pid!r} must equal the directory name {name!r}")
         parts[pid] = {"dir": os.path.dirname(path), "part": part,
                       "source": data.get("source", []), "link": data.get("link", []),
-                      "copy": data.get("copy", []), "unpack": data.get("unpack", []),
+                      "copy": data.get("copy", []), "unpack": data.get("unpack", []), "remove": data.get("remove", []),
                       "write": data.get("write", []), "wrapper": data.get("wrapper", []),
                       "verify": data.get("verify", {}), "provided": data.get("provided", {})}
     return parts
@@ -235,6 +235,12 @@ def stage_part(pid, p, provide, stage):
         archive = fetch(s, pid)
         fmt = s.get("format") or ("zip" if archive.endswith(".zip") else "lha")
         extract(archive, fmt, safe_join(pdir, s.get("into", ".")))
+    for r in p["remove"]:
+        target = safe_join(pdir, r["path"])
+        if os.path.isdir(target) and not os.path.islink(target):
+            shutil.rmtree(target)
+        elif os.path.lexists(target):
+            os.remove(target)
     for u in p["unpack"]:
         # an archive that was itself inside a source archive
         arc = safe_join(pdir, u["archive"])

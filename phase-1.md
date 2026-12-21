@@ -75,6 +75,17 @@ image containing the toolchains that already run.
 
 ## Not done yet
 
+- **vasm (decided 21 Dec): optional.** The vasm in the GCC 16.2 package is Frank
+  Wille's 2026 fork, whose licence forbids use for machine-learning training and
+  discourages use in projects that use generative AI; the package also shipped no
+  licence text for it. It is now removed from the shared image (a `remove` step in
+  the part), and a smoke test checks no vasm or vobjdump binary is present. People
+  choose for themselves: `--with vasm` fetches the fork's official AmigaOS build
+  (which carries its own `LICENSE`), or `--with vbcc` exposes Volker Barthelmann's
+  original as `vasmm68k_mot-vbcc` with `vlink`. Nothing in the GCC package needs
+  vasm (checked). The fork's release file is replaced in place upstream, so its
+  pinned checksum will go stale when a new version is published.
+
 - **ACE** is not included: it needs volamos PRs #676 and #677, which are not in
   the volamos 0.27.0 image the build copies from. Add `parts/ace` once they are
   released (its steps are in `phase-0-survey.md`).

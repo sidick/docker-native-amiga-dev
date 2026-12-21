@@ -1,0 +1,25 @@
+[part]
+id = "vasm"
+name = "vasm (Frank Wille's fork)"
+version = "2.0f"
+kind = "fetched"
+licence = "Fork licence (2026): free use and distribution of the unmodified software; no modified versions; no use for training or improving machine-learning systems; the author discourages use in projects that use generative AI"
+licence_files = ["LICENSE"]
+basis = "fetched from sun.hasenbraten.de on request (--with vasm) so each person chooses it for themselves; the shared image does not contain it. The file there is replaced in place when a new release comes out, so a changed checksum is reported, not installed"
+
+[[source]]
+url = "https://sun.hasenbraten.de/vasm/bin/rel/vasmm68k_mot_os3.lha"
+size = 218284
+sha256 = "f13be8b857da5913248bed36815964873ab2536ff0e44ca070d3214fbf087cbf"
+
+# The AmigaOS 2.x/3.x build needs a 68020 or later.
+[[write]]
+path = ".volamos"
+content = "CPU=68020\n"
+
+[[wrapper]]
+name = "vasmm68k_mot"
+program = "vasmm68k_mot"
+
+[verify]
+exists = ["vasmm68k_mot", "LICENSE"]

@@ -42,7 +42,6 @@ just work. Run as yourself (`--user`) so the files you create are yours.
 | M2AMIGA | 4.4d | Modula-2 | `m2c` `m2l` | MIT |
 | Free Pascal | 3.2.2 | Pascal | `ppc68k` | GPL; run-time library modified LGPL |
 | PhxAss | 4.40 | 68k assembler | `phxass` | freeware |
-| vasm (from the GCC package) | 2.0f | 68k assembler | `vasmm68k_mot` | unmodified redistribution only |
 | GNU make | 4.4 | build tool | `make` | GPL |
 
 The exact list, versions and licence for the image you are running:
@@ -56,7 +55,8 @@ image built with any of them is labelled `amiga.native.redistributable=no`.
 
 | Part | Build with | Commands |
 |---|---|---|
-| vbcc 0.9h | `--with vbcc` | `vc` |
+| vbcc 0.9h | `--with vbcc` | `vc`, plus its own `vlink` and `vasmm68k_mot-vbcc` (Volker Barthelmann's originals) |
+| vasm 2.0f, Frank Wille's fork | `--with vasm` | `vasmm68k_mot` (see [vasm](#vasm-your-choice)) |
 | GCC 6.5.0b (bebbo, native) | `--with gcc-6.5` | `gcc-6.5` `g++-6.5` |
 | Amiga E modules (`MODULE` imports) | `--with ec-modules` | used by `ec` |
 | A68k 2.71 | `--with a68k` | `a68k` |
@@ -186,7 +186,7 @@ amiga volamos --cpu 68020 hello      # Free Pascal output needs a 68020 or later
 
 ```sh
 amiga phxass t.s TO t.o NOEXE                     # PhxAss; without NOEXE it writes an executable
-amiga vasmm68k_mot -Fhunk -o t.o t.s              # vasm
+amiga vasmm68k_mot -Fhunk -o t.o t.s              # vasm (optional part, see below)
 ```
 
 ### vbcc, A68k, SAS/C and GCC 6.5 (private images)
@@ -222,6 +222,18 @@ absolute path under your project directory becomes `WORK:path`; a leading `./`
 is dropped and each leading `../` becomes `/` (the Amiga parent-directory
 form). Nothing else is touched, so options and Amiga-style paths such as
 `INCLUDE:foo.h` pass through as written.
+
+### vasm: your choice
+
+The shared image has no vasm. There are two lineages of it since 2026, and the
+licences differ, so you pick:
+
+| | Build with | Command | Terms |
+|---|---|---|---|
+| Frank Wille's fork (current, 2.0f) | `--with vasm` | `vasmm68k_mot` | unmodified redistribution only; may not be used to train or improve machine-learning systems; the author discourages use in projects that use generative AI. Text in `native-parts --licences`. |
+| Volker Barthelmann's original | `--with vbcc` | `vasmm68k_mot-vbcc`, and `vlink` | the older vbcc-archive terms (see the vbcc licence) |
+
+GCC and the other tools do not need either.
 
 ## Using it in CI
 

@@ -164,9 +164,14 @@ case $sel in *2.95*) check "AMIGA_GCC=2.95 really runs 2.95" ok ok ;;
 def=$(run "$IMAGE" gcc --version 2>&1 | head -1)
 case $def in *16.2*) check "default gcc is 16.2" ok ok ;; *) check "default gcc is 16.2" "16.2" "$def" ;; esac
 
-# --- vasm from the GCC package
-run "$IMAGE" vasmm68k_mot -Fhunk -o t_vasm.o t.s >/dev/null 2>&1
-check "vasmm68k_mot assembles" 0 $?
+# --- the shared image must not carry the vasm fork (an optional part instead)
+if [ "${SMOKE_PRIVATE:-}" != 1 ]; then
+    # Free Pascal carries its own, older vasm (original licence, with LICENSE files).
+    n=$(run "$IMAGE" sh -c 'find /opt/amiga/gcc-16.2 -name "vasm*" -o -name vobjdump | wc -l' | tr -d ' ')
+    check "the GCC part carries no vasm or vobjdump (the fork is an optional part)" 0 "$n"
+    run "$IMAGE" sh -c 'command -v vasmm68k_mot' >/dev/null 2>&1
+    [ $? -ne 0 ]; check "no vasmm68k_mot command on PATH" 0 $?
+fi
 
 # --- parallel invocations do not collide on temporary files
 for i in 1 2 3 4; do
@@ -209,6 +214,17 @@ if has a68k; then
     run "$IMAGE" a68k t68.s >/dev/null 2>&1
     check "a68k assembles" 0 $?
     [ -s "$tmp/t68.o" ]; check "a68k wrote an object" 0 $?
+fi
+if has vasmm68k_mot; then
+    run "$IMAGE" vasmm68k_mot -Fhunk -o t_vasm.o t.s >/dev/null 2>&1
+    check "vasmm68k_mot (the fork, --with vasm) assembles" 0 $?
+    [ -s "$tmp/t_vasm.o" ]; check "vasmm68k_mot wrote an object" 0 $?
+fi
+if has vasmm68k_mot-vbcc; then
+    run "$IMAGE" vasmm68k_mot-vbcc -Fhunk -o t_vasm2.o t.s >/dev/null 2>&1
+    check "vasmm68k_mot-vbcc (the original, via vbcc) assembles" 0 $?
+    run "$IMAGE" vlink -bamigahunk -o t_linked t_vasm2.o >/dev/null 2>&1
+    check "vlink (via vbcc) links an object" 0 $?
 fi
 if has sc; then
     run "$IMAGE" sc hello.c LINK TO hello_sc >/dev/null 2>&1

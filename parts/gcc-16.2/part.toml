@@ -79,10 +79,16 @@ name = "m68k-amigaos-size-16.2"
 program = "m68k-amigaos-gcc-16.2/bin/size"
 aliases = ["m68k-amigaos-size"]
 
-# vasm 2.0f ships in the package, unmodified.
-[[wrapper]]
-name = "vasmm68k_mot"
-program = "m68k-amigaos-gcc-16.2/bin/vasmm68k_mot"
+# The package ships Frank Wille's 2026 fork of vasm (and vobjdump), whose licence
+# forbids use for training machine-learning systems and asks that it not be used
+# in projects that use generative AI. GCC does not need them, so they are left
+# out of the shared image; the optional `vasm` part fetches the same build for
+# anyone who wants it and accepts those terms.
+[[remove]]
+path = "m68k-amigaos-gcc-16.2/bin/vasmm68k_mot"
+
+[[remove]]
+path = "m68k-amigaos-gcc-16.2/bin/vobjdump"
 
 [verify]
 exists = ["m68k-amigaos-gcc-16.2/bin/gcc", "m68k-amigaos-gcc-16.2/libexec/gcc/m68k-amigaos/16/cc1"]
