@@ -74,8 +74,10 @@ image built with any of them is labelled `amiga.native.redistributable=no`.
 | M2AMIGA symbol files | inside the M2AMIGA package | `m2c`, `m2l` |
 | Amiga E modules | optional `ec-modules` part | `ec` |
 
-Third-party SDKs (MUI, AmiSSL, Picasso96 and others) and a command to install
-them (`amiga-sdk add`) are planned; they are not in the image yet.
+The GCC 16.2 package also carries the developer files of 30 third-party SDKs (MUI and
+its custom classes, AmiSSL, AHI, CyberGraphX, Picasso96, Warp3D, ReqTools, xadmaster and
+others), found by `gcc` automatically; see [`sdks.md`](sdks.md) for the list and what is
+still unchecked (their licences). A command to add further SDKs (`amiga-sdk add`) is planned.
 
 ## Examples
 
