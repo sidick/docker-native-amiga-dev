@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
       - name: Build the cross toolchain, the native one, and the package
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: tools/gcc65
           file: tools/gcc65/Dockerfile

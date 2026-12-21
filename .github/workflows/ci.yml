@@ -60,7 +60,7 @@ jobs:
         id: stage
       - uses: docker/setup-buildx-action@v3
       - name: Build the shared image (layers cached)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: build/Dockerfile
@@ -94,7 +94,7 @@ jobs:
       - run: python3 build.py stage
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: build/Dockerfile
@@ -136,7 +136,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@v7
         with:
           context: .
           file: build/Dockerfile
