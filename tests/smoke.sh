@@ -125,6 +125,24 @@ run "$IMAGE" ppc68k hellop.pas >/dev/null 2>&1
 check "ppc68k compiles, assembles and links" 0 $?
 check "ppc68k result runs on a 68020" "hello from FPC" "$(run "$IMAGE" volamos --cpu 68020 hellop 2>&1)"
 
+# --- C++, a static library, and the NDK headers that ship with GCC 16.2
+printf '#include <cstdio>\nstruct P { int x; P(int v):x(v){} int twice() const { return 2*x; } };\nint main(){ P p(21); std::printf("c++ says %%d\\n", p.twice()); return 0; }\n' > "$tmp/hello.cpp"
+run "$IMAGE" g++ -O1 hello.cpp -o hello_cpp >/dev/null 2>&1
+check "g++ compiles" 0 $?
+check "g++ result runs" "c++ says 42" "$(amiga hello_cpp 2>&1)"
+printf 'int add(int a,int b){return a+b;}\n' > "$tmp/add.c"
+printf 'int add(int,int);\n#include <stdio.h>\nint main(void){printf("add=%%d\\n",add(2,3));return 0;}\n' > "$tmp/useadd.c"
+run "$IMAGE" gcc -O1 -c add.c -o add.o >/dev/null 2>&1 \
+    && run "$IMAGE" m68k-amigaos-ar rcs libadd.a add.o >/dev/null 2>&1 \
+    && run "$IMAGE" gcc -O1 useadd.c -L. -ladd -o useadd >/dev/null 2>&1
+check "ar builds a static library that gcc links" 0 $?
+check "program linked against it runs" "add=5" "$(amiga useadd 2>&1)"
+printf '#include <exec/types.h>\n#include <proto/exec.h>\nint main(void){ struct ExecBase *e = SysBase; return e ? 0 : 1; }\n' > "$tmp/ndk.c"
+run "$IMAGE" gcc -O1 ndk.c -o ndk >/dev/null 2>&1
+check "NDK headers (<proto/exec.h>) compile" 0 $?
+amiga ndk >/dev/null 2>&1
+check "NDK program runs" 0 $?
+
 # --- GNU make drives the wrappers
 mkdir -p "$tmp/mk" && cp "$tmp/hello.c" "$tmp/mk/hello.c"
 printf 'all: hello_mk\nhello_mk: hello.c\n\tgcc -O1 hello.c -o hello_mk\n' > "$tmp/mk/Makefile"
