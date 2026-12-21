@@ -1,7 +1,13 @@
 # Amiga native development tools, run under volamos.
+#
+# This is a template: `build.py stage` writes build/Dockerfile from it, with
+# one COPY layer per part at the PARTS marker below. Splitting the staged tree
+# into per-part layers means a change to one part, or to the generated
+# wrappers and contents file, rebuilds only that layer and what follows it.
+#
 # Build with:  ./build.py image [--platform linux/amd64]
-# The staged part tree (build/stage) is the same on every architecture: it is
-# 68k code run by volamos. Only the volamos binary and the Alpine base differ.
+# The staged part tree is the same on every architecture: it is 68k code run
+# by volamos. Only the volamos binary and the Alpine base differ.
 ARG VOLAMOS_IMAGE=ghcr.io/sidick/volamos:latest
 
 FROM --platform=$BUILDPLATFORM ${VOLAMOS_IMAGE} AS volamos-build
@@ -10,19 +16,27 @@ FROM ${VOLAMOS_IMAGE} AS volamos-target
 # The clean-room Delete (vendor/os-replacement-wip, MIT) is built with the
 # image's own GCC under volamos. The result is 68k code, identical for every
 # target, so this stage runs on the build machine's own platform and a
-# multi-platform build needs no emulation for it.
+# multi-platform build needs no emulation for it. It copies only the GCC part
+# and the runtime script, so unrelated changes leave its cache valid.
 FROM --platform=$BUILDPLATFORM alpine:3.22 AS delete
 COPY --from=volamos-build /usr/local/bin/volamos /usr/local/bin/volamos
-COPY build/stage/ /
-ENV PATH=/opt/amiga/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+COPY build/stage/opt/amiga/gcc-16.2/ /opt/amiga/gcc-16.2/
+COPY build/stage/opt/amiga/shared/amiga-run /opt/amiga/shared/amiga-run
 COPY vendor/os-replacement-wip/src/c /src
 WORKDIR /src
-RUN gcc -O2 -m68000 -I. delete.c -o Delete
+RUN /opt/amiga/shared/amiga-run -x /opt/amiga/gcc-16.2/m68k-amigaos-gcc-16.2/bin/gcc \
+        -- -O2 -m68000 -I. delete.c -o Delete
 
 FROM alpine:3.22
+RUN apk add --no-cache make
 COPY --from=volamos-target /usr/local/bin/volamos /usr/local/bin/volamos
-COPY build/stage/ /
+#PARTS#
 COPY --from=delete /src/Delete /opt/amiga/shared/C/Delete
+# Small, volatile layers last: wrappers, runtime scripts, licences, contents.
+COPY build/stage/opt/amiga/licences/ /opt/amiga/licences/
+COPY build/stage/opt/amiga/shared/ /opt/amiga/shared/
+COPY build/stage/opt/amiga/bin/ /opt/amiga/bin/
+COPY build/stage/opt/amiga/CONTENTS.json build/stage/opt/amiga/CONTENTS.txt /opt/amiga/
 # Record whether this volamos can keep .uaem sidecar files off a volume
 # (--no-sidecars, volamos 0.28 or later); amiga-run uses the flag only if so.
 RUN volamos --help 2>&1 | grep -q -e '--no-sidecars' && touch /opt/amiga/shared/has-no-sidecars || true

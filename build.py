@@ -36,6 +36,7 @@ PARTS_DIR = os.path.join(ROOT, "parts")
 RUNTIME_DIR = os.path.join(ROOT, "runtime")
 BUILD_DIR = os.path.join(ROOT, "build")
 STAGE_DIR = os.path.join(BUILD_DIR, "stage")
+DOCKERFILE = os.path.join(BUILD_DIR, "Dockerfile")
 CACHE_DIR = os.environ.get("NATIVE_CACHE", os.path.join(ROOT, ".cache"))
 AMIGA = "opt/amiga"                      # inside the stage tree
 LABEL_NS = "amiga.native"                # TODO: final name of the project
@@ -439,6 +440,7 @@ def do_stage(args):
     install_runtime(STAGE_DIR)
     c = contents(parts, chosen, aliases, args.volamos_version or "unknown")
     write_contents(c, STAGE_DIR)
+    write_dockerfile(chosen)
     return c
 
 
@@ -450,6 +452,18 @@ def detect_volamos_version(image):
         return out[1] if len(out) >= 2 else None
     except (subprocess.SubprocessError, OSError):
         return None
+
+
+def write_dockerfile(chosen):
+    """Write build/Dockerfile from Dockerfile.in: one COPY layer per part."""
+    with open(os.path.join(ROOT, "Dockerfile.in")) as f:
+        template = f.read()
+    marker = "#PARTS#\n"
+    if marker not in template:
+        raise BuildError("Dockerfile.in has no #PARTS# marker")
+    lines = "".join(f"COPY build/stage/{AMIGA}/{pid}/ /{AMIGA}/{pid}/\n" for pid in sorted(chosen))
+    with open(DOCKERFILE, "w") as f:
+        f.write(template.replace(marker, lines, 1))
 
 
 def labels(c):
@@ -495,7 +509,7 @@ def do_image(args):
         bad = [i["id"] for i in c["parts"] if i["kind"] != "bundled"]
         raise BuildError(f"--publish refused: the image contains fetched or provided parts {bad}; "
                          "such an image must not be redistributed")
-    cmd = ["docker", "build", "-t", args.tag, "-f", os.path.join(ROOT, "Dockerfile"),
+    cmd = ["docker", "build", "-t", args.tag, "-f", DOCKERFILE,
            "--build-arg", f"VOLAMOS_IMAGE={args.volamos_image}"]
     if args.platform:
         cmd += ["--platform", args.platform]

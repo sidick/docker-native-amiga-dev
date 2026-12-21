@@ -3,6 +3,13 @@ name: ci
 # Builds the shared image, runs the smoke tests, and checks the multi-platform
 # build. The volamos image is an input, so a new volamos release can trigger a
 # run (repository_dispatch, type volamos-release, client_payload.image).
+#
+# Caching, because the downloads and the image layers dominate the run time:
+#   * .cache/            the verified source archives (keyed on the part files,
+#                        which pin each archive by sha256)
+#   * Docker layers     buildx's GitHub Actions cache, one scope shared by every
+#                        job, so the image job's amd64 layers are reused by the
+#                        multi-platform and publish jobs
 on:
   push:
     branches: [main]
@@ -18,8 +25,13 @@ on:
   schedule:
     - cron: '17 4 * * 1'
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 env:
   VOLAMOS_IMAGE: ${{ inputs.volamos_image || github.event.client_payload.image || 'ghcr.io/sidick/volamos:latest' }}
+  DOCKER_CACHE_SCOPE: native
 
 permissions:
   contents: read
@@ -33,8 +45,31 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y lhasa
       - name: Validate every part
         run: python3 build.py check
-      - name: Build the shared image
-        run: python3 build.py image --tag native:ci --volamos-image "$VOLAMOS_IMAGE"
+      - name: Cache downloaded source archives
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: downloads-${{ hashFiles('parts/*/part.toml') }}
+          restore-keys: downloads-
+      - name: Stage the parts
+        run: |
+          v=$(docker run --rm "$VOLAMOS_IMAGE" --version | cut -d' ' -f2)
+          python3 build.py stage --volamos-version "$v"
+          python3 build.py labels > labels.txt
+          { echo 'labels<<EOF'; cat labels.txt; echo EOF; } >> "$GITHUB_OUTPUT"
+        id: stage
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the shared image (layers cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: build/Dockerfile
+          build-args: VOLAMOS_IMAGE=${{ env.VOLAMOS_IMAGE }}
+          labels: ${{ steps.stage.outputs.labels }}
+          tags: native:ci
+          load: true
+          cache-from: type=gha,scope=${{ env.DOCKER_CACHE_SCOPE }}
+          cache-to: type=gha,mode=max,scope=${{ env.DOCKER_CACHE_SCOPE }}
       - name: Smoke tests
         run: tests/smoke.sh native:ci
       - name: The publish guard refuses a private image
@@ -51,14 +86,22 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y lhasa
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: downloads-${{ hashFiles('parts/*/part.toml') }}
+          restore-keys: downloads-
+      - run: python3 build.py stage
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
-      - run: python3 build.py stage
       - uses: docker/build-push-action@v6
         with:
           context: .
+          file: build/Dockerfile
           platforms: linux/amd64,linux/arm64
           build-args: VOLAMOS_IMAGE=${{ env.VOLAMOS_IMAGE }}
+          cache-from: type=gha,scope=${{ env.DOCKER_CACHE_SCOPE }}
+          cache-to: type=gha,mode=max,scope=${{ env.DOCKER_CACHE_SCOPE }}
           push: false
 
   publish:
@@ -72,8 +115,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y lhasa
-      - run: python3 build.py stage
-      - name: Labels (fails if any fetched or provided part is staged)
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: downloads-${{ hashFiles('parts/*/part.toml') }}
+          restore-keys: downloads-
+      - name: Stage (fails below if any fetched or provided part is included)
+        run: |
+          v=$(docker run --rm "$VOLAMOS_IMAGE" --version | cut -d' ' -f2)
+          python3 build.py stage --volamos-version "$v"
+      - name: Labels
         id: labels
         run: |
           python3 build.py labels --require-redistributable > labels.txt
@@ -88,8 +139,10 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
+          file: build/Dockerfile
           platforms: linux/amd64,linux/arm64
           build-args: VOLAMOS_IMAGE=${{ env.VOLAMOS_IMAGE }}
           labels: ${{ steps.labels.outputs.labels }}
           tags: ghcr.io/${{ github.repository }}:${{ github.ref_name }}
+          cache-from: type=gha,scope=${{ env.DOCKER_CACHE_SCOPE }}
           push: true

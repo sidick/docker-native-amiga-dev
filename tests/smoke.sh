@@ -125,6 +125,13 @@ run "$IMAGE" ppc68k hellop.pas >/dev/null 2>&1
 check "ppc68k compiles, assembles and links" 0 $?
 check "ppc68k result runs on a 68020" "hello from FPC" "$(run "$IMAGE" volamos --cpu 68020 hellop 2>&1)"
 
+# --- GNU make drives the wrappers
+mkdir -p "$tmp/mk" && cp "$tmp/hello.c" "$tmp/mk/hello.c"
+printf 'all: hello_mk\nhello_mk: hello.c\n\tgcc -O1 hello.c -o hello_mk\n' > "$tmp/mk/Makefile"
+runin mk "$IMAGE" make >/dev/null 2>&1
+check "make runs a Makefile that calls gcc" 0 $?
+check "make-built program runs" "hello from C" "$(runin mk "$IMAGE" volamos hello_mk 2>&1)"
+
 # --- GCC 2.95 through the version selector
 run -e AMIGA_GCC=2.95 "$IMAGE" gcc -noixemul -O1 hello.c -o hello295 >/dev/null 2>&1
 check "gcc 2.95 (AMIGA_GCC=2.95, -noixemul) compiles" 0 $?
