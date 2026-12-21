@@ -110,9 +110,9 @@ Docker VM; the package is 48.1 MB.
 installer in an amd64 container (`build.py sdk-build`), with each SDK's original archive and
 licence texts; the `sdk` part unpacks it to `/opt/amiga/sdk`, and GCC 6.5, SAS/C and vbcc use it
 (tests: 51 on the public image, 58 on the private one). The 16.2 package keeps its own SDK copies.
-**Not published yet**: the part pins `sdk.tar.xz` by SHA-256 at the release `sdk-20261221` of this
-repository, which does not exist until it is published (building locally works because
-`sdk-build` seeds the download cache).
+**Published** as release `sdk-20261221` of this repository (the part pins `sdk.tar.xz` by SHA-256; the
+public URL was checked to serve the pinned bytes). The GCC 16.2 part carries a notice that its
+bundled SDKs have licences that are not all clear.
 
 ## Not done yet
 

@@ -1,0 +1,26 @@
+SDKs inside the GCC 16.2 package
+================================
+
+This GCC 16.2 package (AmigaPorts m68k-amigaos-gcc 16.2-rc28) is shipped as AmigaPorts built it. That
+build installs the developer files of 30 third-party Amiga SDKs into the compiler's own include, lib,
+doc and guide directories, so `gcc` finds them without any option (MUI and its custom classes, AmiSSL,
+AHI, CyberGraphX, Picasso96, Warp3D, ReqTools, xadmaster, Poseidon, the CD32 and CDTV kits and others).
+
+We have not changed the package. The licences of these SDKs are not all clear:
+
+  - 19 allow redistribution under conditions we meet (public domain, Apache-2.0, LGPL, BSD, CC-BY,
+    APL, (L)GPL, free redistribution), or only as the complete unmodified original archive (MUI, mmu,
+    OpenPCI, ReqTools). These 19 are also in the shared SDK tree, /opt/amiga/sdk, with the original
+    archives and their licence texts.
+  - 8 state no grant of redistribution, or only an implied one: cgx (CyberGraphX), mcc_guigfx, mhi,
+    camd, doomsound, cdplayer, xad, whatis.
+  - 3 are explicitly restricted: cd32 and cdtv (Commodore/Amiga Inc. material, parts marked
+    confidential) and poseidon ("please do not redistribute").
+
+The last 11 are in this package because AmigaPorts ships them. Whether you may redistribute an image
+that contains them is for you to judge. If you need clean provenance, use the shared SDK tree
+(/opt/amiga/sdk), which carries only SDKs we have checked, or build an image without this package.
+
+The survey is in sdks.md in this image's source repository
+(https://github.com/sidick/docker-native-amiga-dev). It is a plain reading of each archive's own text
+and not legal advice.

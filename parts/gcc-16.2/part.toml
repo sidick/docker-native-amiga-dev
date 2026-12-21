@@ -7,7 +7,8 @@ family = "gcc"
 default = true
 kind = "bundled"
 licence = "GPLv3 with the GCC Runtime Library Exception 3.1; binutils GPLv3"
-basis = "release candidate: no final 16.2 exists. The package carries no licence file; source is AmigaPorts/gcc branch amiga16.2 and AmigaPorts/binutils-gdb amiga-2.47"
+licence_files = ["NOTICE-SDKS.txt"]
+basis = "release candidate: no final 16.2 exists. The package carries no licence file; source is AmigaPorts/gcc branch amiga16.2 and AmigaPorts/binutils-gdb amiga-2.47. It also includes AmigaPorts' bundled third-party SDKs (30), whose licences are not all clear: see NOTICE-SDKS.txt"
 
 [[source]]
 url = "https://github.com/AmigaPorts/m68k-amigaos-gcc/releases/download/v16.2-rc28/m68k-amigaos-gcc-16.2-rc28-m68k-amigaos.lha"

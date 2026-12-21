@@ -177,6 +177,14 @@ others should be usable from more than one compiler.
 - Tier 2-4 SDKs would be installed into the same tree by a fetch step that takes the archive whole from
   its official source (the user's own download), so the same `-I SDK:...` path works for them.
 
+## The GCC 16.2 package's own SDKs
+
+The 16.2 package is kept as AmigaPorts ships it, with all 30 SDKs in its own directories, so the 11 SDKs of
+tiers 3 and 4 are in the image through it. The part carries a notice saying so
+(`NOTICE-SDKS.txt`, printed by `native-parts --licences`) and its `basis` line in `native-parts` says that
+the SDK licences are not all clear. Pruning them (the per-SDK file lists from `sdk-build` would make that exact)
+is possible later.
+
 ## The shared tree (built 21 Dec 2026)
 
 `/opt/amiga/sdk` (part `sdk`, built by `build.py sdk-build` from `tools/sdk`) holds the 19 tier 1 and

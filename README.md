@@ -80,7 +80,10 @@ several compilers, with each SDK's original archive kept whole in `archives/` an
 texts in `licences/`. GCC 6.5 and SAS/C use it by default, and vbcc too (with NDK 3.2 from the
 GCC 16.2 package). DICE and GCC 2.95 cannot, because NDK 3.2's headers do not parse with them.
 
-The GCC 16.2 package also carries its own copies of 30 SDKs, found by `gcc` automatically.
+The GCC 16.2 package also carries its own copies of 30 SDKs, found by `gcc` automatically. **Note:** that is
+how AmigaPorts ships it, and the licences of some of those SDKs are not clear (11 have no stated redistribution
+grant or are restricted). `native-parts --licences` prints the notice. The 19 SDKs in the shared tree are the
+ones we have checked.
 See [`sdks.md`](sdks.md) for the list, the licence survey and which SDKs are in the shared tree.
 A command to add further SDKs (`amiga-sdk add`) is planned.
 
