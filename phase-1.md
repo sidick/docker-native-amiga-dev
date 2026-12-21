@@ -116,6 +116,13 @@ Docker VM; the package is 48.1 MB.
   original as `vasmm68k_mot-vbcc` with `vlink`. Nothing in the GCC package needs
   vasm (checked). The fork's release file is replaced in place upstream, so its
   pinned checksum will go stale when a new version is published.
+  Volker Barthelmann's current vasm (source snapshot 14 Dec 2026 at compilers.de/vasm.html,
+  the original lineage, no AI clause; terms: archive redistributable unmodified, non-commercial
+  use, commercial use allowed for an M68k/AmigaOS target) has no AmigaOS binary on that page.
+  An option would be a fetched part that downloads his source and builds it with the image's
+  own cross GCC at the user's own build time (never shipped, since a compiled binary is not the
+  unmodified archive), giving the current original-lineage vasm instead of vbcc's 2022 copy.
+  Not built yet.
 
 - **ACE** is not included: it needs volamos PRs #676 and #677, which are not in
   the volamos 0.27.0 image the build copies from. Add `parts/ace` once they are

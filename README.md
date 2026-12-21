@@ -233,7 +233,7 @@ licences differ, so you pick:
 | | Build with | Command | Terms |
 |---|---|---|---|
 | Frank Wille's fork (current, 2.0f) | `--with vasm` | `vasmm68k_mot` | unmodified redistribution only; may not be used to train or improve machine-learning systems; the author discourages use in projects that use generative AI. Text in `native-parts --licences`. |
-| Volker Barthelmann's original | `--with vbcc` | `vasmm68k_mot-vbcc`, and `vlink` | the older vbcc-archive terms (see the vbcc licence) |
+| Volker Barthelmann's original ([compilers.de/vasm.html](http://www.compilers.de/vasm.html)) | `--with vbcc` | `vasmm68k_mot-vbcc`, and `vlink` | no AI clause. The archive may be redistributed without modifications and used for non-commercial purposes; commercial use is allowed when the target is M68k and the OS AmigaOS; otherwise his written consent. The copy in vbcc's archive is the older 2022 vasm. |
 
 GCC and the other tools do not need either.
 
