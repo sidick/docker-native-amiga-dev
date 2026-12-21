@@ -2,5 +2,16 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The volamos image the shared image is built on (volamos-image): tag and digest",
+      "managerFilePatterns": ["/^volamos-image$/"],
+      "matchStrings": [
+        "(?<depName>ghcr\\.io/sidick/volamos):(?<currentValue>v[\\w.\\-]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    }
   ]
 }

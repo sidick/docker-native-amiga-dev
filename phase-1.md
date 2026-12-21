@@ -104,6 +104,15 @@ Docker VM; the package is 48.1 MB.
   archive, which only the first build downloaded (libSDL12's, not used by the
   package). So "same source, same compiler binaries", not "same bytes".
 
+## Differential test and volamos pin (21 Dec)
+
+`tests/differential.sh` compiles the same sources with the cross GCC 16.2 (AmigaPorts' Linux toolchain,
+pinned in `tools/sdk/inputs.toml`, or any `m68k-amigaos-gcc` 16.2-rc28) and with the native one in the
+image, and compares: the assembly for three sources under four option sets is identical (12 checks), and
+the programs built both ways behave identically on a 68000 and a 68020 (6 checks). CI runs it after the
+smoke test. `volamos-image` now carries the version tag with the digest and `renovate.json` has a rule
+for it, so Renovate can propose bumps (not yet exercised: it needs Renovate to run).
+
 ## Shared SDK tree (21 Dec)
 
 `tools/sdk` builds one tree of 19 SDKs (tiers 1 and 2 of `sdks.md`) with AmigaPorts' vendored

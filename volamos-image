@@ -1,6 +1,7 @@
-# The volamos image the shared image is built on, pinned by digest (the multi-
-# architecture index, so the same line works for amd64 and arm64).
-# This is volamos 0.27.0. To move to a newer release:
+# The volamos image the shared image is built on: a version tag and the digest of the multi-
+# architecture index (so the same line works for amd64 and arm64). The digest is what is used;
+# the tag is there so Renovate can see the version and propose bumps (renovate.json has a rule
+# for this file). This is volamos 0.27.0. To bump by hand:
 #   docker buildx imagetools inspect ghcr.io/sidick/volamos:<tag>
-# then put the "Digest:" of the index here, run tests/smoke.sh, and commit.
-ghcr.io/sidick/volamos@sha256:699828b9fffc177cf5da465b359785dfde061b661a41845283a1414ecaf95711
+# then put the tag and the "Digest:" of the index on the line below, run tests/smoke.sh, commit.
+ghcr.io/sidick/volamos:v0.27.0@sha256:699828b9fffc177cf5da465b359785dfde061b661a41845283a1414ecaf95711

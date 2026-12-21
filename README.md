@@ -264,6 +264,7 @@ GCC and the other tools do not need either.
                  --provide sasc=$HOME/amiga/sasc --tag native:private
 ./build.py image --publish ...        # refuses if any fetched or provided part is included
 tests/smoke.sh native:dev             # SMOKE_PRIVATE=1 tests/smoke.sh native:private
+tests/differential.sh native:dev /path/to/m68k-amigaos-gcc   # cross GCC 16.2 against the native one
 ```
 
 Needs Python 3.11+, `lha` (lhasa: **not** 7-Zip, which corrupts some archives)

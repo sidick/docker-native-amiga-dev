@@ -79,6 +79,27 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ env.DOCKER_CACHE_SCOPE }}
       - name: Smoke tests
         run: tests/smoke.sh native:ci
+      - name: Pinned cross toolchain for the differential test
+        id: cross
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import tomllib
+          t = tomllib.load(open('tools/sdk/inputs.toml', 'rb'))['toolchain']
+          print('url=' + t['url'])
+          print('sha=' + t['sha256'])
+          PY
+      - name: Cache the cross toolchain
+        uses: actions/cache@v4
+        with:
+          path: cross.tar.xz
+          key: cross-${{ steps.cross.outputs.sha }}
+      - name: Unpack the cross toolchain
+        run: |
+          [ -s cross.tar.xz ] || curl -fsSL -o cross.tar.xz "${{ steps.cross.outputs.url }}"
+          echo "${{ steps.cross.outputs.sha }}  cross.tar.xz" | sha256sum -c -
+          mkdir cross && tar -xJf cross.tar.xz -C cross --strip-components=1
+      - name: Differential test (cross GCC 16.2 against the native one in the image)
+        run: tests/differential.sh native:ci "$PWD/cross/bin/m68k-amigaos-gcc"
       - name: The publish guard refuses a private image
         run: |
           if python3 build.py image --publish --with vbcc --tag native:nope; then
