@@ -1,0 +1,6 @@
+# The volamos image the shared image is built on, pinned by digest (the multi-
+# architecture index, so the same line works for amd64 and arm64).
+# This is volamos 0.27.0. To move to a newer release:
+#   docker buildx imagetools inspect ghcr.io/sidick/volamos:<tag>
+# then put the "Digest:" of the index here, run tests/smoke.sh, and commit.
+ghcr.io/sidick/volamos@sha256:699828b9fffc177cf5da465b359785dfde061b661a41845283a1414ecaf95711

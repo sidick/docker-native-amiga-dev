@@ -37,6 +37,7 @@ RUNTIME_DIR = os.path.join(ROOT, "runtime")
 BUILD_DIR = os.path.join(ROOT, "build")
 STAGE_DIR = os.path.join(BUILD_DIR, "stage")
 DOCKERFILE = os.path.join(BUILD_DIR, "Dockerfile")
+VOLAMOS_IMAGE_FILE = os.path.join(ROOT, "volamos-image")
 CACHE_DIR = os.environ.get("NATIVE_CACHE", os.path.join(ROOT, ".cache"))
 AMIGA = "opt/amiga"                      # inside the stage tree
 LABEL_NS = "amiga.native"                # TODO: final name of the project
@@ -451,6 +452,16 @@ def do_stage(args):
     return c
 
 
+def pinned_volamos_image():
+    """The volamos image to build on: the digest-pinned line of volamos-image."""
+    with open(VOLAMOS_IMAGE_FILE) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#"):
+                return line
+    raise BuildError(f"{VOLAMOS_IMAGE_FILE} names no image")
+
+
 def detect_volamos_version(image):
     """Ask the volamos image for its version (`volamos X.Y.Z`); None if it cannot be run."""
     try:
@@ -500,6 +511,7 @@ def do_labels(args):
 
 
 def do_image(args):
+    args.volamos_image = args.volamos_image or os.environ.get("VOLAMOS_IMAGE") or pinned_volamos_image()
     if not args.volamos_version:
         args.volamos_version = detect_volamos_version(args.volamos_image)
     if args.publish:
@@ -549,8 +561,9 @@ def main():
                             help="refuse unless every part is bundled")
             sp.add_argument("--platform", help="docker platform, e.g. linux/amd64 (one only; "
                             "multi-platform publishing is done by CI with buildx)")
-            sp.add_argument("--volamos-image", default=os.environ.get(
-                "VOLAMOS_IMAGE", "ghcr.io/sidick/volamos:latest"))
+            sp.add_argument("--volamos-image", default=None,
+                            help="volamos image to build on (default: $VOLAMOS_IMAGE, else the "
+                                 "digest pinned in the volamos-image file)")
     args = ap.parse_args()
     try:
         if args.cmd == "list":

@@ -258,7 +258,9 @@ tests/smoke.sh native:dev             # SMOKE_PRIVATE=1 tests/smoke.sh native:pr
 
 Needs Python 3.11+, `lha` (lhasa: **not** 7-Zip, which corrupts some archives)
 and Docker. Downloads are checked against the size and SHA-256 in each
-`part.toml` and cached in `.cache/`. `--platform linux/amd64` builds for another
+`part.toml` and cached in `.cache/`. The volamos the image runs on is pinned by digest
+in the one-line file `volamos-image` (currently 0.27.0); `--volamos-image` or `$VOLAMOS_IMAGE`
+overrides it, for example to test a newer release. `--platform linux/amd64` builds for another
 architecture; CI builds `linux/amd64` and `linux/arm64`.
 
 Every tool is a *part* (`parts/<id>/part.toml`) of one of three kinds:

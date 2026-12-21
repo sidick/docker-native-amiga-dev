@@ -144,8 +144,10 @@ Docker VM; the package is 48.1 MB.
   time under emulation was 6 s against 2.5 s. The full smoke test has not been
   run on amd64.
 - **`AMIGA_WARN_OK`** and `AMIGA_NO_PATH_TRANSLATION` have no test yet.
-- **volamos version** is pinned only by tag (`ghcr.io/sidick/volamos:latest`
-  was 0.27.0); pin by digest before publishing.
+- **volamos version**: pinned by digest in the `volamos-image` file (the multi-architecture
+  index of volamos 0.27.0); `build.py`, the Dockerfile template (no default) and every CI job
+  read it, and a manual or `volamos-release` run can override it. Move to a new volamos by
+  editing that one line after running the smoke test against it.
 - **Licence loose ends** from `phase-0.md` still apply: the NDK's informal
   grant, Olaf Barthel's terms in libnix, ACE's GPL version.
 - **CI** is written (`.github/workflows/ci.yml`) but has never run: build and

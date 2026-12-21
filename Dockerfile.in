@@ -8,7 +8,9 @@
 # Build with:  ./build.py image [--platform linux/amd64]
 # The staged part tree is the same on every architecture: it is 68k code run
 # by volamos. Only the volamos binary and the Alpine base differ.
-ARG VOLAMOS_IMAGE=ghcr.io/sidick/volamos:latest
+# Pinned by digest in the volamos-image file; build.py and CI pass it in. There is
+# deliberately no default here, so a build never silently uses a floating tag.
+ARG VOLAMOS_IMAGE
 
 FROM --platform=$BUILDPLATFORM ${VOLAMOS_IMAGE} AS volamos-build
 FROM ${VOLAMOS_IMAGE} AS volamos-target

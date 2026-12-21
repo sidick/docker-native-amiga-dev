@@ -18,8 +18,8 @@ on:
   workflow_dispatch:
     inputs:
       volamos_image:
-        description: volamos image to build on (a digest is best)
-        default: ghcr.io/sidick/volamos:latest
+        description: 'volamos image to build on (leave blank to use the digest pinned in volamos-image)'
+        default: 
   repository_dispatch:
     types: [volamos-release]
   schedule:
@@ -30,7 +30,9 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 env:
-  VOLAMOS_IMAGE: ${{ inputs.volamos_image || github.event.client_payload.image || 'ghcr.io/sidick/volamos:latest' }}
+  # An override from a manual run or a volamos release; blank means the digest pinned
+  # in the volamos-image file, which each job reads in its "Resolve" step.
+  VOLAMOS_IMAGE_OVERRIDE: ${{ inputs.volamos_image || github.event.client_payload.image || '' }}
   DOCKER_CACHE_SCOPE: native
 
 permissions:
@@ -41,6 +43,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Resolve the volamos image (the override, else the pinned digest)
+        run: |
+          img=${VOLAMOS_IMAGE_OVERRIDE:-$(grep -v '^#' volamos-image | grep . | head -1)}
+          echo "volamos image: $img"
+          echo "VOLAMOS_IMAGE=$img" >> "$GITHUB_ENV"
       - name: Install lhasa (the build unpacks .lha archives with it, not 7-Zip)
         run: sudo apt-get update && sudo apt-get install -y lhasa
       - name: Validate every part
@@ -85,6 +92,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Resolve the volamos image (the override, else the pinned digest)
+        run: |
+          img=${VOLAMOS_IMAGE_OVERRIDE:-$(grep -v '^#' volamos-image | grep . | head -1)}
+          echo "volamos image: $img"
+          echo "VOLAMOS_IMAGE=$img" >> "$GITHUB_ENV"
       - run: sudo apt-get update && sudo apt-get install -y lhasa
       - uses: actions/cache@v4
         with:
@@ -114,6 +126,11 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
+      - name: Resolve the volamos image (the override, else the pinned digest)
+        run: |
+          img=${VOLAMOS_IMAGE_OVERRIDE:-$(grep -v '^#' volamos-image | grep . | head -1)}
+          echo "volamos image: $img"
+          echo "VOLAMOS_IMAGE=$img" >> "$GITHUB_ENV"
       - run: sudo apt-get update && sudo apt-get install -y lhasa
       - uses: actions/cache@v4
         with:
