@@ -94,13 +94,94 @@ Programs that open `muimaster.library`, `reqtools.library` and the rest cannot r
 (it implements the system libraries, not third-party ones), so they are for building and then
 running on an Amiga or an emulator.
 
+## Licences (read from the archives, 21 Dec 2026)
+
+Each pinned archive was downloaded, its SHA-256 checked against AmigaPorts' value (all matched), and every licence,
+readme and notice read. This is a plain reading of the text, not legal advice. Four agents did the reading; I have not
+read the archives again myself.
+
+| Tier | Meaning | SDKs |
+|---|---|---|
+| 1 | keep, with notices | `sdi`, `amissl`, `codesets`, `mcc_betterstring`, `mcc_nlist`, `mcc_texteditor`, `mcc_thebar`, `pccard`, `p96`, `p96card`, `render`, `guigfx`, `ahi`, `filesysbox`, `warp3d` (15) |
+| 2 | whole archive only: fetch it complete | `mui`, `mmu`, `openpci`, `reqtools` (4) |
+| 3 | no stated grant: fetch, do not ship | `cgx`, `mcc_guigfx`, `mhi`, `camd`, `doomsound`, `cdplayer`, `xad`, `whatis` (8) |
+| 4 | restricted: do not ship | `cd32`, `cdtv`, `poseidon` (3) |
+
+| SDK | Terms found | Tier |
+|---|---|---|
+| `sdi` | Public domain (README and every header: 'Distribution: PD') | 1 |
+| `amissl` | Apache-2.0, stated in each header and the docs; the SDK ships no LICENSE file, so the text must be added | 1 |
+| `codesets` | LGPL-2.1+ (COPYING in the archive, notice in headers) | 1 |
+| `mcc_betterstring` | LGPL-2.1 (COPYING and headers) | 1 |
+| `mcc_nlist` | LGPL-2.1 | 1 |
+| `mcc_texteditor` | LGPL-2.1 | 1 |
+| `mcc_thebar` | LGPL-2.1 (not every Developer file carries the header) | 1 |
+| `pccard` | Library GPL-2+; headers LGPL-2.1+; proto/inline headers carry no notice. The archive is pccard 2.2, not 1.1 as AmigaPorts labels it | 1 |
+| `p96` | CC-BY 4.0 (readme): attribution required; some headers also say 'All Rights Reserved' (Kneer and Abt, 1996-98) | 1 |
+| `p96card` | CC-BY 4.0 (readme), same caveat | 1 |
+| `render` | BSD with the advertising clause (TEK neoscientists, COPYING) | 1 |
+| `guigfx` | BSD with the advertising clause (same text as render) | 1 |
+| `ahi` | '(L)GPL:ed' per the author, GPL and LGPL texts in the archive; headers say 'All Rights Reserved' with no grant of their own | 1 |
+| `filesysbox` | Sources APL 1.1 (AROS licence, MPL-based); the SDK headers carry no notice, presumably the same licence | 1 |
+| `warp3d` | Free to redistribute provided the package is free, not sold for profit, and 'README Developer' is included | 1 |
+| `mui` | Developer archive may be redistributed 'complete and unmodified', not sold for profit; the package carries only parts of it | 2 |
+| `mmu` | THOR-Software Licence v2: whole archive unmodified; a commercial organisation needs written permission if any payment is involved | 2 |
+| `openpci` | THOR-Software Licence v3: whole archive verbatim; same commercial clause | 2 |
+| `reqtools` | Freely distributable, but 'the entire package must be distributed as one whole', unmodified, nominal fee only | 2 |
+| `cgx` | No licence text at all (credits only) | 3 |
+| `mcc_guigfx` | No licence text; docs call it a 'public custom class' | 3 |
+| `mhi` | No licence text anywhere | 3 |
+| `camd` | No licence text; a MorphOS port of Commodore's CAMD headers | 3 |
+| `doomsound` | No licence text (a 1998 credit line); only needed by Doom ports | 3 |
+| `cdplayer` | 'Freeware, copyright stays with me', 'alle Rechte reserviert' (all rights reserved); no explicit redistribution grant | 3 |
+| `xad` | Shareware for the library with 'no usage restrictions'; nothing about redistributing the headers; some sources GPL | 3 |
+| `whatis` | Only 'Copyrighted but Freely Redistributable' in a catalogue file; no terms | 3 |
+| `cd32` | Commodore/Amiga Inc. copyright, no grant; three files marked confidential or for licensed developers only | 4 |
+| `cdtv` | Commodore copyright, some headers 'CONFIDENTIAL and PROPRIETARY'; no grant | 4 |
+| `poseidon` | 'PLEASE DO NOT REDISTRIBUTE' in the readme; headers 'All Rights Reserved' | 4 |
+
+**Tier 1** is allowed with conditions we can meet: keep the copyright notices and licence texts with the files, and for the LGPL/GPL items
+keep the licence text (the SDK archives carry developer files, not the library binaries we would owe source for). Several archives lack a
+licence file (AmiSSL's Apache text, for one), so the text has to be added. P96 and the BSD pair add an attribution or advertising condition.
+Warp3D's "not sold for profit" and AHI's headers ("All Rights Reserved" beside an (L)GPL statement) are judgement calls.
+
+**Tier 2** allows redistribution only of the complete, unmodified archive. The GCC package unpacks just headers, docs and libraries from
+them, so it does not fit. They would be fetched whole from the official source.
+
+**Tier 3** states no grant (or only an implied one). **Tier 4** is explicit: Commodore's CD32 and CDTV kits carry confidentiality text and
+Poseidon says not to redistribute.
+
+None of this changes the image yet. Where the package carries tier 2-4 files, they are in the shared image today (as AmigaPorts ships them).
+
+## Options for the shared image
+
+The SDK files are mixed into the GCC 16.2 package's `include`, `lib`, `doc` and `guide` directories, and
+only that compiler sees them. Two separate problems follow: some SDKs should not ship (tiers 2-4), and the
+others should be usable from more than one compiler.
+
+**Taking tier 2-4 SDKs out**
+- *A. Prune the shipped package.* Remove each SDK's files, using the file lists in AmigaPorts' `.sdk`
+  definitions. Quick, but the lists name files in the SDK archives, not where they landed, so some files
+  would be missed or shared names removed by mistake.
+- *B. Build the 16.2 package ourselves, with only the chosen SDKs* (as `tools/gcc65` already does for
+  GCC 6.5): pinned commits, a manifest, source archives, and the licence texts added where an archive has
+  none. Precise and reproducible, and it also supplies the source and licence statement that the 16.2 part
+  still lacks. It costs a long build (the 6.5 build took about ten minutes of compile time) and a larger
+  release asset.
+
+**Making SDKs usable from several compilers**
+- Move the kept SDKs into a shared tree (for example `/opt/amiga/sdk/<name>/{include,lib,doc}`) mapped to
+  an assign (`SDK:`) that each compiler's configuration and wrapper add to its include path.
+- Record, per compiler, which SDKs it can use, and test it. GCC 6.5 can use the 16.2 headers; DICE and GCC
+  2.95 cannot use NDK 3.2 headers at all (see above), so they would need headers they can parse.
+- Tier 2-4 SDKs would be installed into the same tree by a fetch step that takes the archive whole from
+  its official source (the user's own download), so the same `-I SDK:...` path works for them.
+
 ## Open questions
 
-1. **Licences.** Each of these archives has its own terms. AmigaPorts redistributes them in its
-   release package, and so would this image; the proposal expected many of them to be "fetch or
-   user-supplied". Needs the same read-the-licence-file survey as the compilers had.
-   Likely awkward: the CD32 and CDTV developer kits (Commodore material hosted by a third
-   party), P96 and CyberGraphX, Poseidon, Warp3D, MUI.
+1. **Licences.** Surveyed above: 15 SDKs are fine with conditions, 4 need the whole archive, 8 state
+   no grant and 3 are restricted. What to do about the 15 that are not (tiers 2-4) is set out in
+   "Options for the shared image" above; nothing has been removed yet.
 2. **Staleness.** Aminet files get replaced in place; the SHA-256 values above are AmigaPorts'
    at v16.2-rc28.
 3. **Other compilers (tested 21 Dec, partly).** The headers choose glue by compiler:
