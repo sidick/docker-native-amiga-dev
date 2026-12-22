@@ -11,7 +11,7 @@
 # pins.txt names the commit of each module. To move to newer source, empty
 # pins.txt, build once (the module branches' current heads are used and
 # MANIFEST.txt records them), and write the new commits back into pins.txt.
-FROM ubuntu:24.04 AS build
+FROM ubuntu:26.04 AS build
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates make wget git gcc g++ lhasa libgmp-dev libmpfr-dev libmpc-dev \
