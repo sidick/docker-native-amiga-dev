@@ -20,7 +20,7 @@ FROM ${VOLAMOS_IMAGE} AS volamos-target
 # target, so this stage runs on the build machine's own platform and a
 # multi-platform build needs no emulation for it. It copies only the GCC part
 # and the runtime script, so unrelated changes leave its cache valid.
-FROM --platform=$BUILDPLATFORM alpine:3.22 AS delete
+FROM --platform=$BUILDPLATFORM alpine:3.25 AS delete
 COPY --from=volamos-build /usr/local/bin/volamos /usr/local/bin/volamos
 COPY build/stage/opt/amiga/gcc-16.2/ /opt/amiga/gcc-16.2/
 COPY build/stage/opt/amiga/shared/amiga-run /opt/amiga/shared/amiga-run
@@ -29,7 +29,7 @@ WORKDIR /src
 RUN /opt/amiga/shared/amiga-run -x /opt/amiga/gcc-16.2/m68k-amigaos-gcc-16.2/bin/gcc \
         -- -O2 -m68000 -I. delete.c -o Delete
 
-FROM alpine:3.22
+FROM alpine:3.25
 RUN apk add --no-cache make
 COPY --from=volamos-target /usr/local/bin/volamos /usr/local/bin/volamos
 #PARTS#
