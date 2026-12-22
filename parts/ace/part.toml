@@ -1,0 +1,34 @@
+[part]
+id = "ace"
+name = "ACE BASIC compiler"
+version = "3.0.1"
+kind = "fetched"
+licence = "GPL (the repository says GPLv3 in LICENSE and GPLv2 in the README and source headers); the archive also bundles vasm, vlink, SuperOptimizer, amiga.lib and vc.lib under their own terms"
+licence_files = ["ace-basic/Gnu_Public_Lisence.html", "ace-basic/README.md"]
+basis = "fetched on request (--with ace) because the archive carries third-party pieces whose terms are not all checked (amiga.lib, vc.lib, Nisselib) and its own licence text is inconsistent. Its vasm is the 2025 build (before the 2026 fork); source is in the archive's src/ and at github.com/mdbergmann/ACEBasic"
+
+[[source]]
+url = "https://aminet.net/dev/basic/ace-basic.lha"
+mirrors = ["https://ftp.fau.de/aminet/dev/basic/ace-basic.lha"]
+size = 4136074
+sha256 = "31bdad79ca4938550307e974f5f04d46642ff49a02ca5c3f2719bc1d877b7fab"
+
+# yap needs a 68020 or later (it stops with an address error on a 68000).
+[[write]]
+path = "ace-basic/bin/.volamos"
+content = """VOLUME=ACE:..
+ASSIGN=ACElib:ACE:lib
+ASSIGN=ACEinclude:ACE:include
+ASSIGN=ACEbmaps:ACE:bmaps
+ASSIGN=ACEsubmods:ACE:submods
+CPU=68020
+"""
+
+# `bas` is ACE's driver, rewritten as a shell script (files/bas): see it for the steps.
+[[wrapper]]
+name = "bas"
+script = "bas"
+
+[verify]
+exists = ["ace-basic/bin/ace", "ace-basic/bin/yap", "ace-basic/bin/vasmm68k_mot",
+          "ace-basic/bin/vlink", "ace-basic/lib/startup.lib"]

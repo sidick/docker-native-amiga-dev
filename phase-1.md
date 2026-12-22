@@ -143,9 +143,17 @@ bundled SDKs have licences that are not all clear.
   unmodified archive), giving the current original-lineage vasm instead of vbcc's 2022 copy.
   Not built yet.
 
-- **ACE** is not included: it needs volamos PRs #676 and #677, which are not in
-  the volamos 0.27.0 image the build copies from. Add `parts/ace` once they are
-  released (its steps are in `phase-0-survey.md`).
+- **ACE** (added 22 Dec): volamos 0.28.0 contains the two fixes it needed (#676, #677) as well as
+  `--no-sidecars` (#685). `parts/ace` is optional (`--with ace`), fetched from Aminet: its
+  archive bundles amiga.lib, vc.lib and Nisselib whose terms are unchecked and its own licence
+  text is inconsistent (GPLv2 or v3). ACE's `bas` driver is an AmigaDOS script needing a Shell and
+  ARexx, so the part ships a shell version (`parts/ace/files/bas`: yap, ace, vasm, vlink, with one
+  shared T: for the steps; `-S` for assembly only, `-m` for a module, `OPTION 2-` selects the 68000
+  libraries). Its vasm and vlink are the 2025 builds, from before the 2026 fork. Tested: compile,
+  assemble, link and `-S` inside the container, and the program run on a 68020 under volamos 0.28
+  natively (the in-container run was cut off when Docker Desktop stopped). The result needs
+  `--cpu 68020`. CI does not build private images, so ACE is only covered by a local run of
+  `SMOKE_PRIVATE=1 tests/smoke.sh`.
 - **NDK and libnix as separate parts**: not needed yet. GCC 16.2's package ships
   both, and no other compiler here uses them. Revisit if a compiler needs the
   NDK headers (for example SDK parts in Phase 3).

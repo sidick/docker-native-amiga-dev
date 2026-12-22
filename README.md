@@ -60,6 +60,7 @@ image built with any of them is labelled `amiga.native.redistributable=no`.
 | vasm 2.0f, Frank Wille's fork | `--with vasm` | `vasmm68k_mot` (see [vasm](#vasm-your-choice)) |
 | Amiga E modules (`MODULE` imports) | `--with ec-modules` | used by `ec` |
 | A68k 2.71 | `--with a68k` | `a68k` |
+| ACE BASIC 3.0.1 | `--with ace` | `bas` |
 | SAS/C 6.58 (your licensed copy) | `--provide sasc=DIR` | `sc` `slink` `smake` |
 
 ### SDKs and libraries
@@ -200,12 +201,13 @@ amiga phxass t.s TO t.o NOEXE                     # PhxAss; without NOEXE it wri
 amiga vasmm68k_mot -Fhunk -o t.o t.s              # vasm (optional part, see below)
 ```
 
-### vbcc, A68k and SAS/C (private images)
+### vbcc, A68k, ACE and SAS/C (private images)
 
 ```sh
 amiga vc hello.c -o hello                 # vbcc, targeting AmigaOS 68k
 amiga a68k t.s                            # writes t.o (the source must end with END)
 amiga sc hello.c LINK TO hello            # SAS/C
+amiga bas hello                           # ACE BASIC: hello.b to the executable hello (run it on a 68020)
 ```
 
 ## Settings

@@ -105,8 +105,8 @@ def validate(parts):
         if not p["wrapper"] and not part.get("data"):
             errors.append(f"{pid}: at least one [[wrapper]] is required (or part.data = true)")
         for w in p["wrapper"]:
-            if not w.get("name") or not w.get("program"):
-                errors.append(f"{pid}: every [[wrapper]] needs name and program")
+            if not w.get("name") or not (w.get("program") or w.get("script")):
+                errors.append(f"{pid}: every [[wrapper]] needs a name and a program or a script")
                 continue
             for n in [w["name"]] + list(w.get("aliases", [])):
                 if n in RESERVED:
@@ -329,6 +329,17 @@ def generate_wrappers(parts, chosen, stage):
     claims = {}                      # alias -> list of (pid, wrapper)
     for pid in chosen:
         for w in parts[pid]["wrapper"]:
+            if w.get("script"):
+                # a hand-written script from the part's files/: copied, not generated
+                src = safe_join(os.path.join(stage, AMIGA, pid), w["script"])
+                path = os.path.join(bindir, w["name"])
+                shutil.copy(src, path)
+                os.chmod(path, 0o755)
+                if not w["name"].startswith("m68k-amigaos-"):
+                    os.symlink(w["name"], os.path.join(bindir, "ami-" + w["name"]))
+                for alias in w.get("aliases", []):
+                    claims.setdefault(alias, []).append((pid, w))
+                continue
             vargs = "".join(f" -v {shq(v)}" for v in w.get("volamos", []))
             if w.get("timeout"):
                 vargs = f" -t {int(w['timeout'])}" + vargs

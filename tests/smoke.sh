@@ -234,6 +234,16 @@ if has gcc-6.5; then
     check "gcc 6.5 compiles" 0 $?
     check "gcc 6.5 result runs" "hello from C" "$(amiga hello65 2>&1)"
 fi
+if has bas; then
+    printf 'PRINT "hello from ACE"\nEND\n' > "$tmp/aceh.b"
+    run "$IMAGE" bas aceh >/dev/null 2>&1
+    check "bas (ACE BASIC) compiles, assembles and links" 0 $?
+    # ACE's default runtime is 68020 code (OPTION 2- selects the 68000 libraries)
+    out=$(run "$IMAGE" volamos --cpu 68020 aceh 2>&1 | LC_ALL=C tr -d '\033\233')
+    case $out in *"hello from ACE"*) check "ACE result runs" ok ok ;; *) check "ACE result runs" "hello from ACE" "$out" ;; esac
+    run "$IMAGE" bas -S aceh >/dev/null 2>&1
+    [ -s "$tmp/aceh.s" ]; check "bas -S writes the assembly" 0 $?
+fi
 if has a68k; then
     printf '\tsection code,code\nstart:\n\tmoveq\t#0,d0\n\trts\n\tEND\n' > "$tmp/t68.s"
     run "$IMAGE" a68k t68.s >/dev/null 2>&1

@@ -1,0 +1,67 @@
+#!/bin/sh
+# bas: compile an ACE BASIC program to an executable (or object) under volamos.
+#
+# ACE's own `bas` is an AmigaDOS script that needs a Shell and ARexx, which volamos does not
+# provide; this does the same four steps: yap (preprocess), ace (compile to assembly), vasm
+# (assemble), vlink (link).
+#
+#   bas [-ace-option]... source[.b] [extra.o]...    -> executable `source`
+#   bas -S source                                    -> only source.s (assembly)
+#   bas -m module                                    -> module.o, no startup code
+#
+# Options other than -S are passed to ace (-O optimise, -2 68020 code, -b break checking, ...).
+# A program with `OPTION 2-` is linked against the 68000 runtime libraries.
+
+ACE=/opt/amiga/ace/ace-basic
+RUN=/opt/amiga/shared/amiga-run
+
+asm_only=0 module=0 opts=
+while [ $# -gt 0 ]; do
+    case $1 in
+        -S) asm_only=1; shift ;;
+        -m) module=1; opts="$opts -m"; shift ;;
+        -*) opts="$opts $1"; shift ;;
+        *) break ;;
+    esac
+done
+[ $# -ge 1 ] || { echo "usage: bas [-options] source[.b] [extra.o ...]" >&2; exit 10; }
+src=$1; shift
+src=${src%.b}; src=${src%.bas}
+extra=
+for e in "$@"; do extra="$extra $(echo "$e" | tr ',' ' ')"; done
+[ -f "$src.b" ] || [ -f "$src.bas" ] || { echo "bas: $src.b not found" >&2; exit 10; }
+[ -f "$src.b" ] || { cp "$src.bas" "$src.b" 2>/dev/null; made_b=1; }
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/ace.XXXXXX") || exit 10
+trap 'rm -rf "$tmp"; [ "${made_b:-}" = 1 ] && rm -f "$src.b"' EXIT INT TERM
+# every step shares one temporary directory as T:, since each volamos run has a T: of its own
+tv="-v -V -v TT:$tmp -v -a -v T:TT:"
+
+step() { # step PROGRAM ARGS...
+    prog=$1; shift
+    # shellcheck disable=SC2086
+    "$RUN" -x "$ACE/bin/$prog" $tv -- "$@"
+}
+
+echo "Preprocessing..."
+step yap "$src.b" "T:$src.b" || exit $?
+# shellcheck disable=SC2086
+echo "Compiling with ace$opts T:$src ..."
+# shellcheck disable=SC2086
+step ace $opts "T:$src" || exit $?
+if [ "$asm_only" = 1 ]; then
+    cp "$tmp/$src.s" "$src.s" && exit 0
+    exit 10
+fi
+if [ "$module" = 1 ]; then
+    step vasmm68k_mot -Fhunk -o "$src.o" "T:$src.s" || exit $?
+    exit 0
+fi
+step vasmm68k_mot -Fhunk -o "T:$src.o" "T:$src.s" || exit $?
+if grep -qi 'option[[:space:]]*2-' "$src.b"; then
+    libs="ACElib:68000/startup.lib ACElib:68000/db.lib ACElib:amiga.lib ACElib:vc.lib"
+else
+    libs="ACElib:startup.lib ACElib:db.lib ACElib:amiga.lib"
+fi
+# shellcheck disable=SC2086
+step vlink -bamigahunk -x -Bstatic -nostdlib -mrel -s -o "$src" "T:$src.o" $extra $libs
