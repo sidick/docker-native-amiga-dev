@@ -220,7 +220,7 @@ Set these with `docker run -e NAME=value`.
 | `AMIGA_TIMEOUT=SECONDS` | stop a runaway tool (exit code 97); replaces a part's own default |
 | `AMIGA_WARN_OK=1` | exit 0 when the tool returns the Amiga warning code 5 |
 | `AMIGA_STDIN=keep` | keep stdin (by default it is `/dev/null` unless a terminal) |
-| `AMIGA_SIDECARS=keep` | keep the `.uaem` metadata files volamos writes beside created files (default: none, once the image's volamos is 0.28 or later) |
+| `AMIGA_SIDECARS=keep` | keep the `.uaem` metadata files volamos writes beside created files (default: none with volamos 0.28 or later, which the image now uses) |
 | `AMIGA_NO_PATH_TRANSLATION=1` | pass arguments through untouched |
 | `AMIGA_VOLAMOS_ARGS="-s"` | extra volamos flags (here: log every file and library the tool opens) |
 | `AMIGA_VERBOSE=1` | print the volamos command line |
@@ -272,7 +272,7 @@ tests/differential.sh native:dev /path/to/m68k-amigaos-gcc   # cross GCC 16.2 ag
 Needs Python 3.11+, `lha` (lhasa: **not** 7-Zip, which corrupts some archives)
 and Docker. Downloads are checked against the size and SHA-256 in each
 `part.toml` and cached in `.cache/`. The volamos the image runs on is pinned by digest
-in the one-line file `volamos-image` (currently 0.27.0); `--volamos-image` or `$VOLAMOS_IMAGE`
+in the one-line file `volamos-image` (currently 0.28.0); `--volamos-image` or `$VOLAMOS_IMAGE`
 overrides it, for example to test a newer release. `--platform linux/amd64` builds for another
 architecture; CI builds `linux/amd64` and `linux/arm64`.
 

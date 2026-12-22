@@ -164,13 +164,12 @@ bundled SDKs have licences that are not all clear.
   GCC's unused target libraries, could be pruned in a slimmer variant if size
   matters; the proposal says to do that only if someone asks.
 - **Shared `C:`** holds only `Delete`; other clean-room commands to follow.
-- **`.uaem` sidecars**: done, but only active once a volamos release has
-  `--no-sidecars` (PR #685, merged 21 Dec, not yet released; the published
-  0.27.0 image lacks it). The Dockerfile records whether the image's volamos
-  has the flag (`/opt/amiga/shared/has-no-sidecars`) and `amiga-run` then passes
-  `--no-sidecars WORK` unless `AMIGA_SIDECARS=keep`. Tested against an image
-  built from volamos `main`: no `.uaem` files appear and `keep` restores them
-  (39 checks). On 0.27.0 the checks are skipped and nothing changes.
+- **`.uaem` sidecars**: done and active since the pin moved to volamos 0.28.0 (22 Dec), which has
+  `--no-sidecars` (#685). The Dockerfile records whether the image's volamos has the flag
+  (`/opt/amiga/shared/has-no-sidecars`) and `amiga-run` then passes `--no-sidecars WORK` unless
+  `AMIGA_SIDECARS=keep`. Tested: no `.uaem` files appear and `keep` restores them (smoke test,
+  53 checks on the shared image). Images built on an older volamos skip those checks and write
+  sidecars as before; v0.1.0 is such an image.
 - **Multi-architecture**: done and tested for arm64 (native) and amd64
   (emulated on this machine): the amd64 image compiles and runs a program, and
   the output is byte-identical to the arm64 image's. The `Delete` stage runs on
@@ -179,7 +178,7 @@ bundled SDKs have licences that are not all clear.
   run on amd64.
 - **`AMIGA_WARN_OK`** and `AMIGA_NO_PATH_TRANSLATION` have no test yet.
 - **volamos version**: pinned by digest in the `volamos-image` file (the multi-architecture
-  index of volamos 0.27.0); `build.py`, the Dockerfile template (no default) and every CI job
+  index of volamos 0.28.0, bumped from 0.27.0 on 22 Dec); `build.py`, the Dockerfile template (no default) and every CI job
   read it, and a manual or `volamos-release` run can override it. Move to a new volamos by
   editing that one line after running the smoke test against it.
 - **Licence loose ends** from `phase-0.md` still apply: the NDK's informal
