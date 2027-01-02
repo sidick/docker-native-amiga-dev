@@ -4,4 +4,4 @@
 # for this file). This is volamos 0.28.0. To bump by hand:
 #   docker buildx imagetools inspect ghcr.io/sidick/volamos:<tag>
 # then put the tag and the "Digest:" of the index on the line below, run tests/smoke.sh, commit.
-ghcr.io/sidick/volamos:v0.28.0@sha256:ed160f1ec1650bf6a8b9b9111aaee0646ab9f22ba69873afd724693a1296f48e
+ghcr.io/sidick/volamos:v0.30.0@sha256:50514e8754e1fad4b691a1b442d9d85746088a05842ddf68fcdcc93470ecf911
